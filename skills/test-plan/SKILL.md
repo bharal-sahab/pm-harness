@@ -74,6 +74,23 @@ Tag these cases `derived` and cite their source.
 
 ### 4. Regression and non-functional checks
 
+When `pm/config.yaml` `platforms` includes `mobile`, read `pm/product/platforms.md` and
+add to the plan:
+
+- **Platform matrix** (table in the template): iOS and Android at minimum and latest supported
+  OS versions, phone and tablet form factors, and web. Pull versions and devices from
+  **Device and OS support** and **Surfaces** in `platforms.md`, or from the repo's testing
+  docs when the map is thin.
+- **Mobile-derived cases** (`derived`, cite `platforms.md` or code): permission-denied
+  states (**Permissions**), push and deep-link entry points (**Push notifications**,
+  **Links into the app**), backgrounding and offline (**App lifecycle and offline**), and
+  how the change ships (**Releases and updates** — store binary vs over-the-air JavaScript
+  vs web deploy).
+- **Device regression rows**: list each existing end-to-end flow file the repo already has
+  (for example YAML under `__e2e__/`, `e2e/`, or `.maestro/`, or Detox `*.e2e.*`) as its
+  own regression row. If native config or `modules/` changed, add a case that the current
+  store build does not get the change until a new binary ships.
+
 - **Regression areas**: the journeys in `pm/product/journeys/` that pass through the
   touched capabilities, and the consumers listed in the tech impact. List what to re-check,
   and point to existing test files from the tech impact.

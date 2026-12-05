@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -35,10 +36,22 @@ NOISE_SUFFIX = (".spec.ts", ".test.ts", ".spec.tsx", ".test.tsx", ".spec.js", ".
                 "_test.go", "_test.py", ".snap", "CHANGELOG.md", "yarn.lock",
                 "package-lock.json", "pnpm-lock.yaml")
 NOISE_PREFIX = (".changeset/", ".github/", "integration-tests/")
+PLATFORM_DOC = re.compile(r"(^|/)docs?/[^/]*(release|deploy|ota|build|store|testing)[^/]*\.mdx?$", re.I)
+PLATFORM_SIGNAL = re.compile(
+    r"(^|/)(ios|android|modules|plugins)(/|$)|"
+    r"(^|/)app\.config\.\w+$|(^|/)app\.json$|(^|/)eas\.json$|"
+    r"Info\.plist$|AndroidManifest\.xml$"
+)
 
 
-def is_noise(path: str) -> bool:
+def is_platform_signal(path: str) -> bool:
+    return bool(PLATFORM_DOC.search(path) or PLATFORM_SIGNAL.search(path))
+
+
+def is_noise(path: str, mobile: bool = False) -> bool:
     """Tests, tooling, docs, and dependency manifests: changes that rarely alter behavior."""
+    if mobile and is_platform_signal(path):
+        return False
     p = "/" + path
     parts = path.split("/")
     return (any(n in p for n in NOISE) or path.endswith(NOISE_SUFFIX)
@@ -120,16 +133,21 @@ def analyze(pm_dir: Path, changes: dict[str, str]) -> dict:
     config = load_yaml(config_path.read_text()) if config_path.exists() else {}
     excludes = [str(p) for p in as_list((config or {}).get("exclude_paths"))]
     page_sources = meta.get("page_sources") or {}
+    mobile = "mobile" in [str(x).lower() for x in as_list((config or {}).get("platforms"))]
 
     excluded = [p for p in changes if any(matches(p, e) for e in excludes)]
-    noise = [p for p in changes if p not in excluded and (is_noise(p) or p.startswith("pm/"))]
+    noise = [p for p in changes if p not in excluded
+             and (is_noise(p, mobile) or p.startswith("pm/"))]
     relevant = {p: s for p, s in changes.items() if p not in excluded and p not in noise}
 
     pages: dict[str, list[str]] = defaultdict(list)
     for path in relevant:
+        if mobile and is_platform_signal(path):
+            pages["platforms.md"].append(path)
         for page, sources in page_sources.items():
             if any(matches(path, str(s)) for s in as_list(sources) if not is_catch_all(str(s))):
-                pages[page].append(path)
+                if path not in pages[page]:
+                    pages[page].append(path)
 
     broken, review = [], defaultdict(list)
     cited_anywhere = set()

@@ -58,7 +58,12 @@ python3 <this-skill-dir>/scripts/survey.py . > /tmp/pm-survey.md
 ```
 
 If the repo has no git metadata, pass `--commit <sha>` when the PM knows it.
-Then read the repo's own `README`, `AGENTS.md`/`CLAUDE.md`, and top-level docs it lists.
+
+Before you decide capability areas, read the repo's own guidance and docs:
+
+- `README` and any onboarding doc it points to.
+- `AGENTS.md` or `CLAUDE.md` if present (how agents and contributors are told to navigate the repo).
+- Top-level `docs/` or paths those files list.
 
 Use the survey plus [references/platform-signals.md](references/platform-signals.md) to decide:
 
@@ -87,7 +92,16 @@ Default depth is **standard**. Write the confirmed values into `pm/config.yaml`.
 
 ### 4. Investigate each capability area
 
-For each area, trace from the outside in:
+When `pm/config.yaml` `platforms` includes **mobile**, investigate the **platform layer once**
+for the whole app (not per capability). Read app manifests and native wiring, then capture
+findings for `platforms.md` using [references/platform-signals.md](references/platform-signals.md):
+
+- Config: `app.config.*`, `app.json`, `eas.json`, `pubspec.yaml`, `Info.plist`,
+  `AndroidManifest.xml`, Gradle files under `android/`.
+- Native modules and extensions: `ios/`, `android/`, `modules/`, `plugins/`, and similar folders.
+- Platform-specific code: files or folders suffixed with `.ios`, `.android`, `.web`, or `.native`.
+
+For each capability area, trace from the outside in:
 
 1. **Entry points**: the routes, screens, API endpoints, CLI commands, or jobs that expose it.
 2. **Business logic**: the services/workflows they call. Note rules, limits, validations,
@@ -121,6 +135,7 @@ Write in this order, using the templates:
 | `pm/product/journeys/<slug>.md` | [templates/journey.md](templates/journey.md) |
 | `pm/product/data-model.md` | [templates/data-model.md](templates/data-model.md) |
 | `pm/product/integrations.md` | [templates/integrations.md](templates/integrations.md) |
+| `pm/product/platforms.md` (only when `platforms` includes `mobile`) | [templates/platforms.md](templates/platforms.md) |
 | `pm/product/how-it-is-built.md` | [templates/how-it-is-built.md](templates/how-it-is-built.md) |
 | `pm/product/domain-glossary.md` | [templates/domain-glossary.md](templates/domain-glossary.md) |
 | `pm/product/OVERVIEW.md` (write last; it is the hub) | [templates/OVERVIEW.md](templates/OVERVIEW.md) |
@@ -133,6 +148,9 @@ Rules while writing:
 - Every journey includes at least one mermaid diagram and a "What can go wrong" section.
 - Every capability has an "Errors users can hit" table built from step 4. If the area has
   no user-facing errors, say so explicitly.
+- Every capability includes **Rules and limits:** (defaults, limits, who can do what, what
+  cannot be undone, cited) and **Platform differences:** when `platforms` has more than one
+  entry (`None found.` is fine).
 - Link pages to each other with relative links so the knowledge base is navigable.
 - In `_meta.yaml`, record `page_sources`: for each page, the folders it was built from.
   The `product-map-refresh` skill uses this to update only the pages affected by a change.
@@ -145,6 +163,10 @@ python3 <this-skill-dir>/scripts/check_pm.py pm --repo . --strict
 
 Fix every error. Then pick five random citations, open each file, and confirm it really
 supports the sentence that cites it. Fix or downgrade confidence for any that do not.
+
+Also spot-check **five specific claims** by searching the codebase for the exact strings you
+wrote: at least one UI label users see, one number or limit, and one default. If the code
+does not match, fix the page or move the gap to `open-questions.md`.
 
 ### 8. Hand off
 

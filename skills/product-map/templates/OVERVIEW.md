@@ -23,7 +23,8 @@ source_commit: <sha>
 
 ## Platforms and surfaces
 
-<Web / mobile / API / platform. One line per surface, with the folder it lives in.>
+<Web / mobile / API / platform. One line per surface, with the folder it lives in. When
+[platforms.md](platforms.md) exists, link to it for mobile surfaces, releases, and permissions.>
 
 ## Capability map
 

@@ -61,9 +61,23 @@ python3 skills/epics-and-stories/scripts/trace.py examples/medusa/pm/initiatives
 To verify citations too, download Medusa at the commit above and pass `--repo <path>` to
 `check_pm.py`.
 
+## Bluesky
+
+[Bluesky's social-app](https://github.com/bluesky-social/social-app) is one Expo / React
+Native codebase for iOS, Android, and the web. The knowledge base in
+[bluesky/pm](bluesky/pm/) was built from commit `9747031e9b73e33d671f3db94dfc0e917bd7864c`
+by a Grok agent following `product-map` blind, as run 2 of the
+[mobile case study](../case-studies/bluesky-mobile/). CI checks that every citation resolves.
+
+Start with [platforms.md](bluesky/pm/product/platforms.md), the page mobile products get:
+surfaces, releases and over-the-air updates, permissions, push, links into the app, device
+storage, and device support. Then read [OVERVIEW.md](bluesky/pm/product/OVERVIEW.md) and
+[capabilities.md](bluesky/pm/product/capabilities.md). The case study lists the known errors
+and thin areas in this map; it is shown as produced, not hand-corrected.
+
 ## Adding a pilot
 
 Pick an open-source product with a permissive license and a different shape from the
-existing pilots (for example, a mobile app or a developer tool). Run `product-map` on it, put
+existing pilots (for example, a developer tool or a native iOS or Android app). Run `product-map` on it, put
 the output in `examples/<name>/pm/`, and add golden questions under `evals/<name>/` (see
 [evals/README.md](../evals/README.md)). Record the commit in `pm/product/_meta.yaml`.

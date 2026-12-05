@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pm import load_yaml, split_frontmatter  # noqa: E402
+from check_pm import as_list, load_yaml, split_frontmatter  # noqa: E402
 
 STALE_DAYS = 30
 
@@ -181,6 +181,7 @@ def status(pm_dir: Path, repo: Path) -> dict:
     return {
         "pm_exists": True,
         "product_name": (config or {}).get("product_name"),
+        "platforms": as_list((config or {}).get("platforms")),
         "tracker": tracker,
         "knowledge_base": kb,
         "initiatives": inits,
@@ -213,7 +214,9 @@ def render(s: dict) -> str:
         for i in s["initiatives"]:
             st = ", ".join(f"{n} {k}" for k, n in sorted(i["stories_by_status"].items())) or "-"
             out.append(f"| {i['slug']} | {i['status']} | {i['stage']} | {st} | {i['next']} |")
-    out += ["", f"Tracker: {s['tracker'] or 'none (markdown only)'}", "", "## Next", ""]
+    plats = s.get("platforms") or []
+    out += ["", f"Platforms: {', '.join(plats) if plats else 'not set'}",
+            f"Tracker: {s['tracker'] or 'none (markdown only)'}", "", "## Next", ""]
     out += [f"- {r}" for r in s["recommendations"]] or ["- Nothing pending."]
     return "\n".join(out) + "\n"
 

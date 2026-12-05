@@ -18,6 +18,8 @@ import json
 import re
 import subprocess
 import sys
+
+sys.dont_write_bytecode = True
 from collections import Counter
 from pathlib import Path
 
@@ -52,9 +54,10 @@ PY_FRAMEWORKS = {
     "sqlalchemy": ("SQLAlchemy", None), "celery": ("Celery queues", None), "pydantic": ("Pydantic", None),
 }
 SIGNAL_DIRS = {
-    "routes", "pages", "app", "screens", "views", "controllers", "api", "models", "entities", "migrations",
-    "schemas", "workflows", "jobs", "subscribers", "handlers", "services", "features", "modules",
-    "resolvers", "components", "domain", "usecases", "use-cases", "commands", "events", "webhooks",
+    "routes", "pages", "app", "screens", "views", "view", "shell", "controllers", "api", "models",
+    "entities", "migrations", "schemas", "workflows", "jobs", "subscribers", "handlers", "services",
+    "features", "modules", "resolvers", "components", "domain", "usecases", "use-cases", "commands",
+    "events", "webhooks",
 }
 INTEGRATION_HINTS = {
     "STRIPE": "Stripe (payments)", "PAYPAL": "PayPal (payments)", "ADYEN": "Adyen (payments)",
@@ -67,6 +70,49 @@ INTEGRATION_HINTS = {
     "CLERK": "Clerk (auth)", "OPENAI": "OpenAI", "ANTHROPIC": "Anthropic", "SLACK": "Slack",
 }
 RESTRICTIVE = re.compile(r"enterprise|commercial|proprietary|business source|BUSL|elastic license|SSPL", re.I)
+LICENSE_NOTICE = re.compile(
+    r"not covered by|does not cover(?:\s+every|\s+the)?|excluded from(?:\s+the)?\s+.*\blicen[cs]e\b|"
+    r"cannot pass those rights|all rights reserved",
+    re.I,
+)
+CODE_FILE = re.compile(r"\.(?:[cm]?[jt]sx?|py|go|rb|java|kt|swift|dart|rs|m|mm|h|c|cpp)$", re.I)
+LICENSE_NOTICE_NAMES = re.compile(
+    r"^(?!.*\.(?:[cm]?[jt]sx?|py|go|rb|java|kt|swift|dart|rs|json|ya?ml)$)"
+    r"(ASSETS|README|LICEN[CS]E|NOTICE)([.-][A-Za-z0-9-]+)?(\.(md|txt|rst))?$",
+    re.I,
+)
+FLAG_CONTENT_SCAN = re.compile(
+    r"growthbook|@growthbook|launchdarkly|statsig|unleash|optimizely|configcat|posthog",
+    re.I,
+)
+FLAG_SCAN_EXTS = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte"}
+PLATFORM_SUFFIXES = (".ios.", ".android.", ".native.", ".web.")
+MOBILE_CONFIG_NAMES = (
+    "app.config.js", "app.config.ts", "app.config.mjs", "app.config.cjs", "app.json", "app.config.json",
+)
+MAX_LIST = 40
+
+
+def _ref(rel: str, line: int) -> str:
+    return f"`{rel}:{line}`"
+
+
+def _append_capped(rows: list[str], item: str, limit: int = MAX_LIST) -> None:
+    if len(rows) < limit:
+        rows.append(item)
+
+
+def parse_inline_exclude_list(rest: str) -> list[str] | None:
+    rest = rest.strip()
+    if not rest.startswith("["):
+        return None
+    close = rest.find("]")
+    if close == -1:
+        return None
+    inner = rest[1:close].strip()
+    if not inner:
+        return []
+    return [p.strip().strip("'\"") for p in inner.split(",") if p.strip()]
 
 
 def load_config_excludes(repo: Path) -> list[str]:
@@ -77,8 +123,12 @@ def load_config_excludes(repo: Path) -> list[str]:
     for line in cfg.read_text().splitlines():
         if line.startswith("exclude_paths:"):
             rest = line.split(":", 1)[1].strip()
+            inline = parse_inline_exclude_list(rest)
+            if inline is not None:
+                return inline
             if rest.startswith("["):
-                return [p.strip().strip("'\"") for p in rest.strip("[]").split(",") if p.strip()]
+                in_block = True
+                continue
             in_block = True
             continue
         if in_block:
@@ -111,6 +161,113 @@ def walk(repo: Path, excludes: list[str]):
                 yield p, rel, False
 
 
+def extract_mobile_app_signals(repo: Path) -> list[str]:
+    rows: list[str] = []
+
+    for name in MOBILE_CONFIG_NAMES:
+        path = repo / name
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(errors="ignore")
+        except OSError:
+            continue
+        rel = path.relative_to(repo).as_posix()
+        for i, line in enumerate(text.splitlines(), 1):
+            low = line.lower()
+            if re.search(r"\bscheme\s*:\s*['\"]", line):
+                m = re.search(r"scheme\s*:\s*['\"]([^'\"]+)", line)
+                if m:
+                    _append_capped(rows, f"- URL scheme {m.group(1)} {_ref(rel, i)}")
+            if re.search(r"NS\w+UsageDescription", line):
+                m = re.search(r"(NS\w+UsageDescription)", line)
+                if m:
+                    _append_capped(rows, f"- iOS permission key {m.group(1)} {_ref(rel, i)}")
+            if "blockedpermissions" in low or "permissions" in low:
+                if re.search(r"android\.permission\.|ACCESS_", line, re.I):
+                    _append_capped(rows, f"- Android permission (config) {_ref(rel, i)}: {line.strip()[:100]}")
+            if "applinks:" in low or "webcredentials:" in low or "appclips:" in low:
+                _append_capped(rows, f"- associated domain / link {_ref(rel, i)}: {line.strip()[:120]}")
+            if "associateddomains" in low.replace(" ", ""):
+                _append_capped(rows, f"- associated domains {_ref(rel, i)}")
+            if "deploymenttarget" in low.replace("_", "").replace(" ", ""):
+                _append_capped(rows, f"- iOS deployment target {_ref(rel, i)}: {line.strip()[:100]}")
+            if "minsdkversion" in low.replace(" ", ""):
+                _append_capped(rows, f"- Android minSdkVersion {_ref(rel, i)}: {line.strip()[:100]}")
+            if "targetsdkversion" in low.replace(" ", ""):
+                _append_capped(rows, f"- Android targetSdkVersion {_ref(rel, i)}: {line.strip()[:100]}")
+            if "supportstablet" in low.replace(" ", ""):
+                _append_capped(rows, f"- supportsTablet {_ref(rel, i)}: {line.strip()[:80]}")
+            if "uisupportedinterfaceorientations" in low.replace(" ", ""):
+                _append_capped(rows, f"- orientation {_ref(rel, i)}: {line.strip()[:100]}")
+            if "runtimeversion" in low.replace(" ", ""):
+                _append_capped(rows, f"- runtimeVersion {_ref(rel, i)}: {line.strip()[:100]}")
+            if re.search(r"updates\s*:\s*\{|url\s*:\s*['\"]https?://", line) and "update" in low:
+                if "url" in low:
+                    _append_capped(rows, f"- updates URL {_ref(rel, i)}: {line.strip()[:120]}")
+            if "intentfilters" in low.replace(" ", ""):
+                _append_capped(rows, f"- Android intent filters {_ref(rel, i)}")
+        if name == "app.json":
+            try:
+                data = json.loads(text)
+            except json.JSONDecodeError:
+                data = {}
+            expo = data.get("expo", data)
+            scheme = expo.get("scheme")
+            if scheme:
+                _append_capped(rows, f"- URL scheme {scheme} `{rel}`")
+
+    eas = repo / "eas.json"
+    if eas.is_file():
+        try:
+            eas_data = json.loads(eas.read_text(errors="ignore"))
+        except (OSError, json.JSONDecodeError):
+            eas_data = {}
+        for prof, cfg in sorted((eas_data.get("build") or {}).items()):
+            if prof == "base" or not isinstance(cfg, dict):
+                continue
+            ch = cfg.get("channel", "")
+            label = f"channel `{ch}`" if ch else "no channel"
+            _append_capped(rows, f"- EAS build profile `{prof}` ({label}) `eas.json`")
+
+    for pattern in ("ios/**/Info.plist", "android/**/AndroidManifest.xml"):
+        for path in sorted(repo.glob(pattern))[:30]:
+            if any(part in IGNORE_DIRS for part in path.parts):
+                continue
+            try:
+                text = path.read_text(errors="ignore")
+            except OSError:
+                continue
+            rel = path.relative_to(repo).as_posix()
+            for i, line in enumerate(text.splitlines(), 1):
+                if re.search(r"NS\w+UsageDescription", line):
+                    m = re.search(r"(NS\w+UsageDescription)", line)
+                    if m:
+                        _append_capped(rows, f"- iOS permission {m.group(1)} {_ref(rel, i)}")
+                if "android.permission." in line:
+                    _append_capped(rows, f"- Android permission {_ref(rel, i)}: {line.strip()[:100]}")
+                if "android.intent.action.VIEW" in line or "<data " in line and "scheme" in line.lower():
+                    _append_capped(rows, f"- deep link / intent filter {_ref(rel, i)}: {line.strip()[:100]}")
+                if "CFBundleURLSchemes" in line or "<string>" in line and path.name == "Info.plist":
+                    if "://" in line or re.search(r"<string>[a-z]", line, re.I):
+                        if "UsageDescription" not in line:
+                            _append_capped(rows, f"- URL scheme (plist) {_ref(rel, i)}: {line.strip()[:80]}")
+
+    for label, glob_pat in (
+        ("native module folder", "modules/*"),
+        ("Expo plugin folder", "plugins/*"),
+        ("targets folder", "targets/*"),
+    ):
+        for path in sorted(repo.glob(glob_pat))[:20]:
+            if path.is_dir():
+                _append_capped(rows, f"- {label} `{path.relative_to(repo).as_posix()}/`")
+
+    for path in sorted(repo.glob("ios/**/*"))[:200]:
+        if path.is_dir() and "extension" in path.name.lower():
+            _append_capped(rows, f"- iOS extension `{path.relative_to(repo).as_posix()}/`")
+    return rows
+
+
 def git_commit(repo: Path) -> str | None:
     try:
         out = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
@@ -125,11 +282,12 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
     frameworks, platforms = {}, set()
     packages = []
     mobile_markers = []
+    platform_suffix_counts = Counter()
 
     for path, rel, is_dir in walk(repo, excludes):
         if is_dir:
             dirs += 1
-            if path.name.lower() in SIGNAL_DIRS:
+            if path.name.lower() in SIGNAL_DIRS and not rel.startswith(".github/"):
                 signal_dirs[rel] += 1
             if path.name.endswith(".xcodeproj"):
                 mobile_markers.append(rel)
@@ -142,6 +300,18 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
         lang = LANG_BY_EXT.get(path.suffix.lower())
         if lang:
             langs[lang] += 1
+        for suffix in PLATFORM_SUFFIXES:
+            if suffix in rel:
+                platform_suffix_counts[suffix] += 1
+        if path.suffix.lower() in FLAG_SCAN_EXTS and len(flags) < 200:
+            try:
+                snippet = path.read_text(errors="ignore")[:12000]
+            except OSError:
+                snippet = ""
+            if FLAG_CONTENT_SCAN.search(snippet):
+                flags.append(rel)
+        if LICENSE_NOTICE_NAMES.match(name) and path not in licenses:
+            licenses.append(path)
         if name in ("package.json", "pyproject.toml", "requirements.txt", "Gemfile", "go.mod", "pom.xml",
                     "build.gradle", "build.gradle.kts", "pubspec.yaml", "Podfile", "Package.swift", "Cargo.toml",
                     "composer.json", "mix.exs", "pnpm-workspace.yaml", "turbo.json", "nx.json", "lerna.json"):
@@ -154,7 +324,7 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
             flags.append(rel)
         if low.startswith(".env") and ("example" in low or "template" in low or "sample" in low):
             env_examples.append(path)
-        if "license" in low and path.suffix.lower() in ("", ".md", ".txt"):
+        if "license" in low and path.suffix.lower() in ("", ".md", ".txt") and path not in licenses:
             licenses.append(path)
         if name == "AndroidManifest.xml":
             mobile_markers.append(rel)
@@ -228,10 +398,21 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
             text = lic.read_text(errors="ignore")
         except OSError:
             continue
-        if RESTRICTIVE.search(text[:5000]):
+        if RESTRICTIVE.search(text[:5000]) or LICENSE_NOTICE.search(text[:8000]):
             paths = sorted(set(re.findall(r"`([\w@.\-\[\]/]+/?)`", text)))
-            restricted.append({"file": lic.relative_to(repo).as_posix(),
-                               "listed_paths": [p for p in paths if "/" in p][:200]})
+            paths = [p for p in paths if "/" in p and not p.startswith("@")]
+            if not re.search(r"licen[cs]e", lic.name, re.I):
+                # Notices like ASSETS.md cite source files only to say where an asset is used.
+                paths = [p for p in paths if not CODE_FILE.search(p)]
+            if lic.name.lower().startswith("readme"):
+                # READMEs mention folders for navigation, not to restrict them.
+                paths = [p for p in paths if not p.endswith("/")]
+            restricted.append({"file": lic.relative_to(repo).as_posix(), "listed_paths": paths[:200]})
+
+    mobile_signals = extract_mobile_app_signals(repo) if mobile_markers else []
+    for suffix, count in sorted(platform_suffix_counts.items()):
+        if count and len(mobile_signals) < MAX_LIST + 10:
+            mobile_signals.append(f"- platform-suffixed files `{suffix}`*: {count}")
 
     return {
         "repo": str(repo),
@@ -248,6 +429,7 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
         "docs": sorted(docs)[:60],
         "feature_flags": sorted(set(flags))[:60],
         "mobile_markers": sorted(mobile_markers)[:20],
+        "mobile_signals": mobile_signals[:MAX_LIST + 10],
         "env_keys": sorted(set(env_keys))[:80],
         "integration_hints": integrations.most_common(30),
         "restricted_licenses": restricted,
@@ -273,6 +455,10 @@ def to_markdown(s: dict) -> str:
     section("API specs", [f"- `{p}`" for p in s["api_specs"]])
     section("Existing docs", [f"- `{p}`" for p in s["docs"]])
     section("Feature flags", [f"- `{p}`" for p in s["feature_flags"]])
+    section("Mobile markers", [f"- `{p}`" for p in s["mobile_markers"]])
+    section("Environment keys (names only)", [f"- `{k}`" for k in s["env_keys"]])
+    if s["mobile_markers"]:
+        section("Mobile app signals", s["mobile_signals"])
     section("Integration hints (from env examples)", [f"- {l}" for l, _ in s["integration_hints"]])
     rows = []
     for r in s["restricted_licenses"]:

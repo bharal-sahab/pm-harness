@@ -1,0 +1,341 @@
+answers:
+  - id: Q01
+    answer: >
+      On phones, navigation is a bottom tab bar for Home, Search, Messages,
+      Notifications, and profile. On the web it is one flat stack, Search is
+      titled Explore, and Messages uses a split inbox and thread. iPad supports
+      portrait and landscape; iPhone is portrait only. Some features, such as
+      Following v2 refresh behavior, run only on native, not web.
+    citations:
+      - src/view/shell/bottom-bar/BottomBar.tsx:72
+      - src/Navigation.tsx:908
+      - src/Navigation.tsx:945
+      - app.config.js:77
+      - src/features/followingV2/eligibility.ts:21
+    pages_used:
+      - platforms.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q02
+    answer: >
+      On the web, visitors can open public profiles and posts and create an
+      account without signing in. Messages, notifications, settings, and
+      moderation require a session. Sign-up and sign-in use the same flows on
+      web and phones. Whether logged-out phone users can browse like web
+      visitors was not mapped.
+    citations:
+      - OVERVIEW.md
+      - src/Navigation.tsx:939
+      - capabilities.md
+      - open-questions.md
+    pages_used:
+      - OVERVIEW.md
+      - capabilities.md
+      - open-questions.md
+      - journeys/create-account.md
+    confidence: medium
+
+  - id: Q03
+    answer: >
+      After restart the app keeps accounts, session tokens, and preferences
+      (including require alt text) in one AsyncStorage JSON blob. Other local
+      key-value data uses MMKV. If that blob fails to parse, every saved
+      account and preference is dropped and the user is signed out. Offline
+      cold start still shows the user signed in; expired tokens may stay stale
+      until the network returns.
+    citations:
+      - src/state/persisted/index.ts:80
+      - src/state/persisted/schema.ts:15
+      - src/state/persisted/schema.ts:21
+      - src/storage/index.ts:2
+      - src/state/session/session-core.ts:299
+    pages_used:
+      - platforms.md
+      - data-model.md
+    confidence: high
+
+  - id: Q04
+    answer: >
+      The knowledge base documents offline cold start and push infrastructure
+      (background remote-notification on iOS, a background notification handler
+      module, and a notification service extension). It does not describe what
+      happens when the app returns from background or when the user opens it
+      from a notification tap.
+    citations:
+      - app.config.js:93
+      - modules/expo-background-notification-handler
+      - modules/BlueskyNSE
+      - src/state/session/session-core.ts:299
+    pages_used:
+      - platforms.md
+    confidence: unknown
+
+  - id: Q05
+    answer: >
+      The mobile app targets iOS 16.4 plus (iPad supported) and Android with
+      target SDK 36; a comment cites minimum SDK 24 but it is not in config.
+      Notable differences: Following v2 refresh behavior is native-only; web
+      Messages use a split layout; iOS flushes autocorrect before sending a DM;
+      image compression differs by platform; age checks can use on-device signals
+      on newer iOS and Android but not on web.
+    citations:
+      - app.config.js:397
+      - app.config.js:77
+      - app.config.js:410
+      - src/lib/haptics/android.ts:11
+      - src/features/followingV2/eligibility.ts:21
+      - src/screens/Messages/components/MessageComposer.tsx:204
+      - src/ageAssurance/const.ts:28
+    pages_used:
+      - platforms.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q06
+    answer: >
+      Settings include language, appearance, accessibility, content filters, and
+      related screens under /settings. The knowledge base does not say which
+      language a fresh install uses by default, nor which specific accessibility
+      controls are implemented beyond naming those settings areas.
+    citations:
+      - capabilities.md
+      - src/routes.ts:16
+      - src/routes.ts:53
+      - how-it-is-built.md
+    pages_used:
+      - capabilities.md
+      - how-it-is-built.md
+    confidence: low
+
+  - id: Q07
+    answer: >
+      Push registration and the Expo notifications plugin are documented, but
+      when the app first asks for notification permission and whether it asks
+      again in the same visit were not traced in the product map.
+    citations:
+      - app.config.js:418
+      - src/lib/constants.ts:290
+    pages_used:
+      - platforms.md
+      - capabilities.md
+    confidence: unknown
+
+  - id: Q08
+    answer: >
+      iOS declares camera, photo library (read and save), remote-notification
+      background mode, and when-in-use approximate location up front in Expo
+      config. Android blocks fine location; approximate location is used when
+      a flow needs it, such as age rules. No microphone usage string was found.
+      Camera and photos are tied to posting and profile media, not only at first
+      launch.
+    citations:
+      - app.config.js:96
+      - app.config.js:98
+      - app.config.js:93
+      - app.config.js:573
+      - app.config.js:217
+      - integrations.md
+    pages_used:
+      - platforms.md
+      - integrations.md
+    confidence: high
+
+  - id: Q09
+    answer: >
+      The map covers push registration to the notification service, native
+      extensions, and in-app routes such as posts and messages. It does not
+      describe where a tap lands, or what the user sees or hears when the app
+      was closed versus already open.
+    citations:
+      - src/lib/constants.ts:290
+      - src/routes.ts
+      - modules/BlueskyNSE
+    pages_used:
+      - platforms.md
+      - capabilities.md
+    confidence: unknown
+
+  - id: Q10
+    answer: >
+      Links use the bluesky URL scheme, universal links for bsky.app and
+      staging.bsky.app, App Clip links for bsky.app and go.bsky.app on iOS, and
+      Android intent handling for https://bsky.app. In-app paths include profiles,
+      posts, messages, and starter packs.
+    citations:
+      - app.config.js:68
+      - app.config.js:27
+      - app.config.js:218
+      - src/routes.ts
+    pages_used:
+      - platforms.md
+    confidence: high
+
+  - id: Q11
+    answer: >
+      iOS ships an App Clip module and App Clip universal links for bsky.app and
+      go.bsky.app; starter packs have route /starter-pack/:name/:rkey. What
+      someone sees when opening a starter pack on iPhone without the full app
+      installed was not described in the knowledge base.
+    citations:
+      - modules/BlueskyClip
+      - app.config.js:27
+      - src/routes.ts
+    pages_used:
+      - platforms.md
+      - capabilities.md
+    confidence: low
+
+  - id: Q12
+    answer: >
+      Production and TestFlight builds can ship signed JavaScript over the air
+      from updates.bsky.app for the same store app version (runtime policy
+      appVersion). That can fix many client bugs without a new store binary.
+      Native add-ons such as the share extension, App Clip, and widgets still
+      need a store build; the web app is a separate deploy.
+    citations:
+      - app.config.js:45
+      - app.config.js:70
+      - app.config.js:248
+      - how-it-is-built.md
+      - platforms.md
+    pages_used:
+      - platforms.md
+      - how-it-is-built.md
+      - integrations.md
+    confidence: high
+
+  - id: Q13
+    answer: >
+      Sign-up always collects birth date; under the region minimum, Next does
+      nothing and a banner states the required age (app floor 13, server region
+      can be higher). Age assurance can replace the whole app with a no-access
+      screen. On-device age signals run on iOS 26+ and Android API 23+; web uses
+      another provider. What signed-in users may do before finishing verification
+      beyond these gates was not fully mapped.
+    citations:
+      - src/screens/Signup/StepInfo/index.tsx:118
+      - src/ageAssurance/const.ts:14
+      - src/ageAssurance/const.ts:28
+      - src/view/shell/index.tsx:269
+      - platforms.md
+    pages_used:
+      - capabilities.md
+      - platforms.md
+      - journeys/create-account.md
+    confidence: medium
+
+  - id: Q14
+    answer: >
+      Drafts use the app.bsky.draft record shape in the composer. Whether drafts
+      sync to the account host or stay only on the device—and whether photo
+      attachments appear on web or another phone—was explicitly left as an open
+      question; the save path was not traced.
+    citations:
+      - src/view/com/composer/state/composer.ts:149
+      - open-questions.md
+    pages_used:
+      - data-model.md
+      - open-questions.md
+      - capabilities.md
+    confidence: unknown
+
+  - id: Q15
+    answer: >
+      GrowthBook supplies remote switches via EXPO_PUBLIC_GROWTHBOOK_API_HOST and
+      a client key; the app checks whether each feature is enabled for that user.
+      Production defaults and whether the UI blocks waiting when GrowthBook is
+      slow or down are not in this repository.
+    citations:
+      - src/analytics/features/index.ts:50
+      - integrations.md
+      - open-questions.md
+    pages_used:
+      - integrations.md
+      - how-it-is-built.md
+      - open-questions.md
+    confidence: low
+
+  - id: Q16
+    answer: >
+      Settings mention content filters and labeling services can mark posts, but
+      the map did not read what the feed hides after load or any rule that
+      blocks turning on adult content from iPhone specifically.
+    citations:
+      - capabilities.md
+      - domain-glossary.md
+      - open-questions.md
+    pages_used:
+      - capabilities.md
+      - domain-glossary.md
+    confidence: unknown
+
+  - id: Q17
+    answer: >
+      Authors set reply rules (everyone, nobody, followers, following, mentions,
+      or a list) and can disable quote posts. The composer enforces limits before
+      publish—empty allow-list means no replies, and quoting a protected post
+      shows an error and stops publishing. Rules are written to the account host
+      as threadgate/postgate records, not only UI hints.
+    citations:
+      - src/state/queries/threadgate/util.ts:31
+      - src/state/queries/threadgate/types.ts:1
+      - src/view/com/composer/Composer.tsx:1141
+      - data-model.md
+    pages_used:
+      - capabilities.md
+      - data-model.md
+      - domain-glossary.md
+      - journeys/publish-post.md
+    confidence: high
+
+  - id: Q18
+    answer: >
+      Members can reply, repost, quote (unless the author disabled quotes), and
+      like posts; they can privately bookmark posts and delete bookmarks. The
+      knowledge base does not document deleting or editing the member's own
+      published post from the post controls.
+    citations:
+      - capabilities.md
+      - lexicons/app/bsky/feed/like.json
+      - lexicons/app/bsky/feed/repost.json
+      - lexicons/app/bsky/bookmark/createBookmark.json
+      - src/view/com/composer/Composer.tsx:1141
+    pages_used:
+      - capabilities.md
+      - data-model.md
+      - domain-glossary.md
+    confidence: medium
+
+  - id: Q19
+    answer: >
+      Muting hides an account or thread from your view without notifying them.
+      Blocking is stronger mutual silence: the other person cannot interact with
+      you in the same way, and an existing block makes chat sends fail with a
+      known server error.
+    citations:
+      - lexicons/app/bsky/graph/muteActor.json
+      - lexicons/app/bsky/graph/block.json
+      - domain-glossary.md
+      - src/state/messages/convo/agent.ts:1203
+    pages_used:
+      - domain-glossary.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q20
+    answer: >
+      Each person chooses who may start a direct message: everyone, people you
+      follow, or no one. If they never set it, the client defaults to people you
+      follow. Group invite audience uses the same three choices, and group chats
+      can be hidden by a feature switch.
+    citations:
+      - src/state/queries/messages/actor-declaration.ts:32
+      - src/screens/Messages/Settings.tsx:75
+      - src/screens/Messages/Settings.tsx:90
+      - integrations.md
+    pages_used:
+      - capabilities.md
+      - journeys/send-message.md
+      - integrations.md
+    confidence: high

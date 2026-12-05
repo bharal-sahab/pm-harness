@@ -64,6 +64,9 @@ The report lists:
 - **Changed areas no page covers**: possible new capabilities.
 
 Tests, tooling, docs, dependency manifests, and excluded paths are already filtered out.
+When `platforms` includes `mobile`, native config (`app.config.*`, `app.json`, `eas.json`,
+`ios/`, `android/`, `modules/`, `plugins/`, manifests) and release or testing docs map to
+`pm/product/platforms.md` instead of being dropped.
 
 ### 3. Read the diffs and sort them
 

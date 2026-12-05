@@ -28,17 +28,21 @@ skill. Show the PM the report, trimmed to what matters.
 
 ### 2. Set up `pm/` if it is missing
 
-Ask the PM four short questions (offer the defaults in brackets):
+Ask the PM five short questions (offer the defaults in brackets):
 
 1. Product name [the repo name]
 2. Which tracker the team uses: Jira, Linear, or none [none: markdown only]
 3. Tracker project or team key, if any
 4. Any folders the harness must not read (licensed, confidential, customer data) [none]
+5. Which platforms or surfaces the product ships on. Choose any of:
+   `web`, `mobile`, `api`, `platform`, `desktop`, `cli`. Before asking, guess from the
+   repo (for example Expo or React Native → include `mobile`; a REST folder → `api`) and
+   offer that guess as the default [your guess].
 
 Then:
 - Copy [templates/CONVENTIONS.md](templates/CONVENTIONS.md) to `pm/CONVENTIONS.md`.
 - Create `pm/config.yaml` from [templates/config.yaml](templates/config.yaml) with the answers.
-  Leave `platforms` and `audiences` empty; `product-map` fills them.
+  Set `platforms` from question 5. Leave `audiences` empty for `product-map` to fill.
 - Suggest running `product-map` next. It is the foundation for every other skill.
 
 ### 3. Route

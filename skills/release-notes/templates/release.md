@@ -18,6 +18,20 @@ code_refs: []
 **Not in this release:** <STORY IDs and why>
 **Range:** `<previous-tag>`..`<this-tag>`
 
+<!-- Include the section below only when pm/config.yaml platforms includes mobile. -->
+
+## How it reaches users (mobile)
+
+| Channel | What ships here | User-facing notes | Needs store release? |
+|---------|-----------------|-------------------|----------------------|
+| iOS App Store | | | |
+| Google Play | | | |
+| Over-the-air (JS) | | | |
+| Web deploy | | | |
+
+**Store listing limits:** App Store What's New: 4,000 characters; Google Play: 500 characters
+per language. <trim or split copy as needed>
+
 ### For users
 
 **<Benefit-led headline>**

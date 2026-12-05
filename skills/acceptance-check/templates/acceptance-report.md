@@ -29,6 +29,8 @@ code_refs: [<changed files>]
 ## Risks
 
 - <API, data, or flag concerns, or "None found">
+- **Store release** (mobile only): <files from the diff map's "Needs store release" list,
+  or "None — OTA or server-only">
 
 ## Check by hand
 

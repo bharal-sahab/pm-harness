@@ -67,5 +67,6 @@ done
 
 if [[ $GLOBAL -eq 0 ]]; then
   echo
+  echo "Commit the installed .agents/skills folder (or add it to .gitignore) so teammates get the same skills."
   echo "Next: open $TARGET in your agent and say \"run pm-start\"."
 fi

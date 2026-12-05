@@ -26,9 +26,11 @@ Each capability is something a user can accomplish. IDs are stable: other artifa
 
 **Who uses it:** <Audience>, through <surface>.
 
-**Rules and limits:**
+**Rules and limits:** <Defaults, limits, who can do what, and what cannot be undone, each cited.>
 - <Business rule found in code> `<path/to/file.ts>`
 - <Validation, limit, or edge case> `<path/to/file.ts:42>`
+
+**Platform differences:** <Only when the product has more than one platform in `pm/config.yaml`; otherwise omit this line. Differences between surfaces, or `None found.`>
 
 **Errors users can hit:**
 

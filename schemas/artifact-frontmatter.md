@@ -18,6 +18,7 @@ pm/
     domain-glossary.md
     data-model.md
     integrations.md
+    platforms.md   # mobile surfaces, releases, permissions (product-map, when mobile)
     how-it-is-built.md
     open-questions.md
     faq.md              # answered questions (written by ask-the-product)

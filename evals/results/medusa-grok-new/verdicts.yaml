@@ -1,0 +1,161 @@
+verdicts:
+  - id: Q01
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers no-order and cart-plus-error but omits releasing reserved stock and promotion usage.
+  - id: Q02
+    key_points_covered: [false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Allows checkout without an account but never states guest checkout is default or that email creates a guest customer.
+  - id: Q03
+    key_points_covered: [true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Correctly denies split payment and one session but does not say starting a new session removes prior sessions.
+  - id: Q04
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Explains cart locking and returning the existing order without creating duplicates.
+  - id: Q05
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes completion-time inventory failure only, missing add-to-cart checks, reservation, and payment-skipping behavior.
+  - id: Q06
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: States order.placed is emitted and that apps must wire a provider and listener for confirmation email.
+  - id: Q07
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers completed orders and active fulfillments but not that shipped fulfillments cannot be canceled.
+  - id: Q08
+    key_points_covered: [false, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes exchange swapping items but does not frame claims as merchant-fault refund or replace.
+  - id: Q09
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Store returns route is unauthenticated with order id as the access check.
+  - id: Q10
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Lists standard and buy-get promotions with amount or percent on items, order, or shipping.
+  - id: Q11
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Explains spend and usage caps including per-attribute limits and that exceeded budgets skip applying the promotion.
+  - id: Q12
+    key_points_covered: [false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Names sale and override types but not that sale applies only when cheaper and override always wins.
+  - id: Q13
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Documents Stripe plus bundled local method providers such as iDEAL and Bancontact.
+  - id: Q14
+    key_points_covered: [false, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: No in-repo storefront or mobile app but does not mention the separate Next.js starter.
+  - id: Q15
+    key_points_covered: [true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Requires PostgreSQL but describes Redis as optional rather than recommended for production scale.
+  - id: Q16
+    key_points_covered: [false, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Links publishable keys to channels but does not state channels scope stock as well as catalog.
+  - id: Q17
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Flags translation, index engine, and view configurations as off by default.
+  - id: Q18
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Add fails with a clear missing-price error for the cart context.
+  - id: Q19
+    key_points_covered: [false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Honestly says the knowledge base is silent and gives no answer on deleting sessions or restarting payment.
+  - id: Q20
+    key_points_covered: [false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Points to CLI user creation instead of invite-based admin access or default 24-hour invite expiry.

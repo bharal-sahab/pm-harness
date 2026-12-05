@@ -14,6 +14,16 @@ capabilities: [CAP-<slug>]
 **Scope:** <stories covered>. **Out of scope:** <PRD non-goals>.
 **Environments and flags:** <where to test; feature flag states to test>
 
+<!-- Include the block below only when pm/config.yaml platforms includes mobile. -->
+
+## Platform matrix (mobile)
+
+| Surface | Min OS / browser | Latest tested | Form factor | Notes from platforms.md |
+|---------|------------------|---------------|-------------|-------------------------|
+| iOS | | | Phone / tablet | |
+| Android | | | Phone / tablet | |
+| Web | | | Desktop / mobile web | |
+
 ## Test cases
 
 | ID | Covers | Level | Source | Preconditions and data | Steps | Expected |

@@ -23,8 +23,24 @@ one place (routes, screens, commands) and implemented in another (services, work
 | Android (Kotlin) | `*Fragment.kt`, `*Screen.kt` (Compose), `res/layout` | `nav_graph.xml`, `NavHost` | `data/`, `repository/` |
 | Flutter | `lib/**/screens`, `*_page.dart` | `go_router`, `routes.dart` | `lib/**/models`, `services/` |
 
-Mobile specifics to capture: app-store release process, offline behavior, push
-notifications, deep links, platform differences (iOS vs Android), minimum OS versions.
+When `platforms` includes mobile, use this checklist while building
+`pm/product/platforms.md` (one investigation pass for the whole app). If a topic is missing
+in code, write `Not found in code.` on that page and log it in `open-questions.md`.
+
+| Section | What a PM needs | Expo / React Native | Flutter | Native iOS / Android |
+|---------|-----------------|---------------------|---------|----------------------|
+| **Surfaces** | Which apps and shells ship (iOS, Android, web wrapper, desktop). | `app.json`, `app.config.*`, `package.json` scripts, `app/` or `src/screens` | `lib/`, `pubspec.yaml` `flutter:` targets | Separate targets or schemes in Xcode / `android/app` |
+| **Platform differences** | Same feature, different behavior or UI per OS. | `*.ios.tsx`, `*.android.tsx`, `Platform.OS`, `react-native` platform folders | `dart:io` `Platform`, `Theme.of(context).platform`, per-platform folders | `#if os(iOS)`, product flavors, `res/values-*` |
+| **Releases and updates** | Store builds, OTA, channels, who can ship. | `eas.json`, `.github/workflows`, `expo-updates` config in `app.config.*` | Fastlane, Codemagic, `shorebird.yaml`, CI under `.github/` | Xcode archive settings, Play Console tracks, Fastlane `Fastfile` |
+| **Versions in the wild** | Min version, force update, version checks. | `expo-updates`, `version` / `runtimeVersion` in config, in-app update modals | `pubspec.yaml` version, package_info, update dialogs in `lib/` | `Info.plist` `CFBundleShortVersionString`, Android `versionCode`, remote config |
+| **Permissions** | What the OS may prompt for and when. | `app.config.*` plugins, `expo-*-permissions`, `AndroidManifest.xml` merges | `permission_handler`, `AndroidManifest.xml`, `Info.plist` via Flutter tooling | `Info.plist` usage strings, `AndroidManifest.xml` `<uses-permission>` |
+| **Push notifications** | Provider, registration, what gets pushed. | `expo-notifications`, FCM/APNs keys in config, native `google-services.json` | `firebase_messaging`, APNs entitlements in `ios/Runner` | Push capabilities in Xcode, FCM in Gradle, `AppDelegate` handlers |
+| **Links into the app** | Schemes, universal links, deep routes. | `scheme`, `associatedDomains` in config, React Navigation linking | `go_router`, `uni_links`, `AndroidManifest` intent filters | URL types in Xcode, `apple-app-site-association`, App Links in manifest |
+| **App lifecycle and offline** | Background, offline UX, reconnect. | `AppState`, NetInfo, offline caches in stores, splash in `app/_layout` | `WidgetsBindingObserver`, `connectivity_plus`, local repos | `SceneDelegate` / lifecycle callbacks, Room/Core Data sync flags |
+| **Data on the device** | What stays on the phone between sessions. | AsyncStorage, MMKV, SQLite, SecureStore, file dirs in `expo-file-system` | `shared_preferences`, Hive, `sqflite`, `flutter_secure_storage` | Keychain, UserDefaults, SharedPreferences, on-device DB paths |
+| **Native code and extensions** | Custom native code, widgets, share sheets. | `modules/`, config plugins, `ios/` and `android/` after prebuild | `android/`, `ios/`, federated plugins under `packages/` | Swift/Kotlin modules, app extensions, Gradle library modules |
+| **Device and OS support** | Minimum OS, tablets, excluded devices. | `expo.ios.deploymentTarget`, `expo.android.minSdkVersion`, `supportsTablet` | `ios/Podfile` platform line, `android/app/build.gradle` `minSdk` | Deployment target in Xcode, `minSdkVersion` / `targetSdkVersion` |
+| **Store and regional rules** | Store copy limits, IAP regions, geo flags. | Store config docs, `expo-in-app-purchases`, feature flags by country | Store listing in metadata, `intl` / locale gates in code | App Store Connect notes, Play billing country lists, remote flags |
 
 ## APIs and platforms
 

@@ -1,0 +1,962 @@
+# Golden questions for the Bluesky social-app mobile case study.
+# Written blind, from the source at the pinned commit, before the harness ran.
+# Q01-Q16 test what makes mobile different; Q17-Q20 are general-product controls.
+# key_points pass when the answer contains any `any` phrase (case-insensitive);
+# sources mark an answer grounded when it cites one of the listed paths.
+
+product: bluesky-social-app
+source_repo: https://github.com/bluesky-social/social-app
+source_commit: 9747031e9b73e33d671f3db94dfc0e917bd7864c
+questions:
+- id: Q01
+  question: How does navigation change on a tablet or a wide browser window compared with a phone?
+  mobile_specific: true
+  scorecard:
+  - M2
+  - M15
+  expected_answer: At 800 points wide or more, the bottom bar is replaced by a left sidebar, on a tablet
+    and on the website, except during sign-in, onboarding, or the video feed. The phone keeps a separate
+    stack per tab, so each tab remembers where you were. The website uses one back stack, so the browser
+    back button walks through every screen. A right-hand column also appears on the website from 800 points
+    up. A logged-out website keeps the bottom bar until the window is wider than 1300 points.
+  key_points:
+  - point: Sidebar replaces the bottom bar at 800 points or wider
+    any:
+    - 800 points
+    - left sidebar
+    - replaces the bottom bar
+    - wide breakpoint
+    - sidebar navigation
+    - bottom bar removed
+    - 800px wide
+  - point: Phone keeps a separate stack per tab; the website uses one history stack
+    any:
+    - separate stack per tab
+    - one back stack
+    - browser back button
+    - tab back stack
+    - independent tabs
+    - unified back stack
+    - per-tab history
+  - point: Website adds a right column from 800 points, and logged-out web keeps a bottom bar until 1300
+    any:
+    - right-hand column
+    - wider than 1300
+    - logged-out website
+    - right column
+    - 1300 breakpoint
+    - signed-out bar
+    - extra column
+  sources:
+  - src/Navigation.tsx
+  - src/alf/breakpoints.shared.ts
+  - src/view/shell/createNativeStackNavigatorWithAuth.tsx
+  - src/view/shell/index.web.tsx
+  - src/view/shell/nativeTabBarVisibility.ts
+- id: Q02
+  question: Can someone look around before they have an account, and is sign-up the same on the phone
+    and the website?
+  mobile_specific: true
+  scorecard:
+  - M2
+  expected_answer: On the iOS and Android apps, you cannot browse until you sign in or create an account.
+    The whole app is the welcome screen. On the website, Home, Search, and Feeds stay open without an
+    account. Notifications and Chat still require a login. Creating an account is three steps, your details,
+    a handle, then a captcha. The details step includes the hosting server, which defaults to bsky.social,
+    plus email and date of birth. An invite code appears only if that server requires one. Sign-in can
+    detect the server from a handle, and if this device already has accounts it starts on a saved-account
+    picker.
+  key_points:
+  - point: Native apps replace the product with the welcome screen until there is a session
+    any:
+    - cannot browse
+    - welcome screen
+    - until you sign in
+    - must sign in
+    - whole app welcome
+    - no guest browse
+    - session required
+  - point: The website still shows public screens, but Notifications and Chat require login
+    any:
+    - without an account
+    - notifications and chat
+    - home, search, and feeds
+    - public home search
+    - chat needs login
+    - browse feeds web
+    - notifications gated
+  - point: Sign-up is details, handle, then captcha, and the server can be changed
+    any:
+    - three steps
+    - hosting server
+    - bsky.social
+    - details then handle
+    - captcha last
+    - default bsky.social
+    - pick hosting server
+  sources:
+  - src/Navigation.tsx
+  - src/lib/constants.ts
+  - src/screens/Login/index.tsx
+  - src/screens/Signup/StepInfo/index.tsx
+  - src/screens/Signup/state.ts
+  - src/view/com/auth/LoggedOut.tsx
+  - src/view/shell/createNativeStackNavigatorWithAuth.tsx
+- id: Q03
+  question: After a restart, what does the app still remember on this device, and what can get thrown
+    away?
+  mobile_specific: true
+  scorecard:
+  - M9
+  expected_answer: Accounts, theme, language, and similar preferences are saved on the device. On the
+    website that copy lives in the browser, and other open tabs pick up changes. A second store keeps
+    device-only choices such as font size, plus per-account extras such as search history. On the phone,
+    a cold start can restore a short snapshot of the Home Following timeline. That snapshot is not used
+    on the website. If the preferences file fails validation, the app throws the whole file away and boots
+    logged out with defaults. Installing a new app version also drops the cached network data.
+  key_points:
+  - point: Preferences and accounts persist, and web tabs stay in sync
+    any:
+    - saved on the device
+    - other open tabs
+    - theme, language
+    - persists locally
+    - tabs stay synced
+    - accounts on device
+    - theme persists
+  - point: A bad preferences file discards every account and boots logged out
+    any:
+    - throws the whole file away
+    - boots logged out
+    - fails validation
+    - corrupt preferences
+    - wipes accounts
+    - validation failure
+    - fresh defaults
+  - point: Phone cold start can restore a Following snapshot; a new version clears cached data
+    any:
+    - cold start
+    - following timeline
+    - new app version
+    - following snapshot
+    - phone only restore
+    - upgrade drops cache
+    - cold boot timeline
+  sources:
+  - src/features/followingV2/home/queries/followingSnapshot.ts
+  - src/lib/react-query.tsx
+  - src/state/persisted/index.ts
+  - src/state/persisted/index.web.ts
+  - src/state/persisted/schema.ts
+  - src/storage/index.ts
+  - src/storage/schema.ts
+- id: Q04
+  question: What happens when the app goes to the background and comes back, or is opened from a notification?
+  mobile_specific: true
+  scorecard:
+  - M8
+  expected_answer: Coming back to the app does not refresh the feeds. They are not set to reload just
+    because the app is focused again. The unread badge skips its check while the app is not active. In
+    the foreground it looks about every 30 seconds, and less often when something is already unread. Opening
+    from a notification jumps to that place once per launch. A chat notification for another saved account
+    switches to that account first. If that account is not on the device, the signed-out screen is shown
+    instead.
+  key_points:
+  - point: Foregrounding does not by itself reload feeds
+    any:
+    - does not refresh the feeds
+    - focused again
+    - not set to reload
+    - no feed reload
+    - focus won't refresh
+    - background resume
+    - stale feeds ok
+  - point: Unread checks pause in the background and poll about every 30 seconds while active
+    any:
+    - not active
+    - every 30 seconds
+    - unread badge
+    - badge pauses background
+    - polls every 30s
+    - skips while inactive
+    - foreground polling
+  - point: A cold start from a notification navigates once and can switch accounts for chat
+    any:
+    - once per launch
+    - switches to that account
+    - signed-out screen
+    - notification deep link
+    - switch accounts chat
+    - one navigation
+    - signed out fallback
+  sources:
+  - src/Navigation.tsx
+  - src/lib/react-query.tsx
+  - src/state/queries/notifications/unread.tsx
+- id: Q05
+  question: Which devices can run the mobile app, and what feels different on an iPhone versus an Android
+    phone?
+  mobile_specific: true
+  scorecard:
+  - M15
+  - M2
+  expected_answer: The iOS app requires iOS 16.4 and supports iPad. An iPhone stays in portrait. An iPad
+    can rotate. Android unlocks rotation at startup, so phones can turn sideways. The side menu slides
+    the content on iOS and draws on top on Android. Android also needs a longer sideways drag before the
+    menu opens, so a slow carousel swipe does not trigger it. The Android back button closes an open menu
+    or dialog before it leaves the screen. Layouts stay left to right. The website targets Chrome 97,
+    Firefox 104, and Safari 15.4 or newer.
+  key_points:
+  - point: iOS 16.4 minimum, iPad supported, iPhone portrait only, Android can rotate
+    any:
+    - ios 16.4
+    - supports ipad
+    - portrait
+    - can rotate
+    - minimum ios 16.4
+    - ipad rotation
+    - iphone portrait lock
+    - android rotation
+  - point: Drawer gesture and presentation differ, and Android back dismisses overlays first
+    any:
+    - longer sideways drag
+    - draws on top
+    - back button closes
+    - ios slides content
+    - android on top
+    - overlay back first
+    - drag threshold
+  - point: Layouts are forced left to right, and web browsers have a stated minimum
+    any:
+    - left to right
+    - safari 15.4
+    - chrome 97
+    - forced ltr
+    - firefox minimum
+    - chrome minimum
+    - browser versions
+  sources:
+  - app.config.js
+  - package.json
+  - src/App.tsx
+  - src/view/shell/index.tsx
+- id: Q06
+  question: What language does a new install use, and which accessibility controls are actually in the
+    app?
+  mobile_specific: true
+  scorecard:
+  - M13
+  expected_answer: A new install uses the device language when we ship that language, and English otherwise.
+    In Settings, someone can change the app language, the languages used for feeds, and the language they
+    post in. That choice is saved on the device. The layout does not mirror for right-to-left languages.
+    Accessibility can require alt text before posting and show a larger alt badge. Both are off by default.
+    On the phone you can also turn haptics off. If the device has reduce motion on, autoplay starts off.
+    The app notices a screen reader on iOS and Android, but on the website it always behaves as if no
+    screen reader is on. Appearance offers a smaller, default, or larger font, and the system font or
+    the theme font.
+  key_points:
+  - point: UI language follows a supported device locale, otherwise English, and is saved
+    any:
+    - english otherwise
+    - saved on the device
+    - device language
+    - matched locale
+    - english fallback
+    - language persisted
+    - device locale
+  - point: Right-to-left layouts are turned off
+    any:
+    - does not mirror
+    - left to right
+    - right-to-left
+    - rtl mirroring off
+    - ltr layouts only
+    - no rtl mirror
+    - left-to-right
+  - point: Alt text is optional by default, haptics can be disabled on mobile, reduce motion starts autoplay
+      off
+    any:
+    - require alt text
+    - off by default
+    - reduce motion
+    - turn haptics off
+    - alt optional default
+    - disable haptics
+    - reduce motion autoplay
+    - screen reader mobile
+  sources:
+  - app.config.js
+  - src/locale/helpers.ts
+  - src/screens/Settings/AccessibilitySettings.tsx
+  - src/screens/Settings/AppearanceSettings.tsx
+  - src/state/a11y.tsx
+  - src/state/persisted/schema.ts
+- id: Q07
+  question: When does the app ask for notification permission, and will it ask again in the same visit?
+  mobile_specific: true
+  scorecard:
+  - M5
+  - M6
+  expected_answer: The prompt appears at the start of onboarding, after a successful login, and when Home
+    opens for someone who is signed in. It is shown at most once per app launch. The call at the end of
+    onboarding does nothing, and a permanent denial later opens system settings instead of asking again.
+    The device token is registered only after sign-in, and a local development build never registers one.
+  key_points:
+  - point: The system prompt is shown at the profile step, after login, and on Home when signed in.
+    any:
+    - start of onboarding
+    - after a successful login
+    - when Home opens
+    - who is signed in
+    - profile onboarding
+    - successful login
+    - signed-in home
+    - permission trigger
+  - point: Only one prompt is attempted per app launch.
+    any:
+    - once per app launch
+    - at most once
+    - same launch
+    - single prompt launch
+    - won't ask twice
+    - one attempt launch
+    - launch cap
+  - point: A lasting denial sends the person to system settings.
+    any:
+    - opens system settings
+    - permanent denial
+    - instead of asking again
+    - denied opens settings
+    - permanent block ask
+    - settings not prompt
+    - lasting denial
+  sources:
+  - src/lib/notifications/notifications.ts
+  - src/screens/Login/LoginForm.tsx
+  - src/screens/Onboarding/StepFinished/index.tsx
+  - src/screens/Onboarding/StepProfile/index.tsx
+  - src/screens/Settings/NotificationSettings/index.tsx
+  - src/view/screens/Home.tsx
+- id: Q08
+  question: Which phone permissions are asked up front, and which wait until someone uses a feature?
+  mobile_specific: true
+  scorecard:
+  - M5
+  expected_answer: Camera, photos, contacts, and location are not requested at launch. The camera prompt
+    appears when taking a photo, with no microphone ask, and the photo library is requested when picking
+    media or saving an image. Contacts are requested only after the person taps to import them. Location
+    is requested only after they confirm the in-app dialog, stays approximate and while in use, and Android
+    blocks precise location and marks the camera optional so devices without a rear camera can still install.
+  key_points:
+  - point: Camera, photos, contacts, and location are not prompted at startup.
+    any:
+    - not requested at launch
+    - not asked at startup
+    - no prompt on first open
+    - deferred at launch
+    - permission on use
+    - not upfront
+    - lazy permission
+  - point: Camera is requested for a new photo, and the microphone is never requested.
+    any:
+    - when taking a photo
+    - no microphone ask
+    - camera prompt appears
+    - new photo camera
+    - no mic permission
+    - capture triggers camera
+    - silent on mic
+  - point: Location is while-in-use and approximate, and only after the in-app confirm. Android blocks
+      precise location and treats the camera as optional.
+    any:
+    - confirm the in-app
+    - approximate and while in use
+    - blocks precise location
+    - camera optional
+    - without a rear camera
+    - in-app location confirm
+    - approximate location
+    - precise blocked android
+    - optional rear camera
+  sources:
+  - app.config.js
+  - plugins/withAndroidManifestOptionalCameraPlugin.js
+  - src/components/contacts/screens/GetContacts.tsx
+  - src/components/dialogs/DeviceLocationRequestDialog.tsx
+  - src/geolocation/device.ts
+  - src/lib/hooks/usePermissions.ts
+  - src/view/com/feeds/ComposerPrompt.tsx
+- id: Q09
+  question: If someone taps a push, where do they land, and what do they see or hear if the app is closed
+    versus already open?
+  mobile_specific: true
+  scorecard:
+  - M6
+  expected_answer: Tapping a notification opens the same place whether the app was closed or already open.
+    A like, reply, quote, or mention opens the post, a follow opens the profile, a verification opens
+    the notifications tab, a message opens that conversation, and being removed opens the message list,
+    switching accounts first if it belongs to another signed-in account. A cold start does this once navigation
+    is ready, and skips the notification if a link launched the app. A tap while open clears every notification
+    afterward. While the app is in use, non-chat alerts stay hidden, and a chat banner shows unless that
+    conversation is already open, though a removal or rejected request always shows. Before the alert
+    is shown, and without opening the app, iPhone plays the custom chat sound only when that setting is
+    on, skips the icon badge for a direct message or reaction, and raises it for other alerts, while Android
+    picks a sound or silent chat channel from the same setting and does not set a badge.
+  key_points:
+  - point: Closed and open taps navigate to the same destination.
+    any:
+    - whether the app was closed
+    - already open
+    - same place
+    - same destination both
+    - cold warm identical
+    - tap navigates same
+    - closed equals open
+  - point: Posts, profiles, the notifications tab, a conversation, or the message list, with an account
+      switch when needed.
+    any:
+    - opens the post
+    - opens the profile
+    - notifications tab
+    - opens that conversation
+    - opens the message list
+    - switching accounts first
+    - like opens post
+    - follow opens profile
+    - dm opens thread
+    - swap account first
+  - point: In the foreground, non-chat alerts are hidden and chat banners are suppressed only for the
+      open conversation.
+    any:
+    - non-chat alerts stay hidden
+    - chat banner shows
+    - conversation is already open
+    - always shows
+    - foreground hides alerts
+    - chat banner rules
+    - suppress open dm
+    - removal still shows
+  sources:
+  - modules/BlueskyNSE/NotificationService.swift
+  - modules/expo-background-notification-handler/android/src/main/java/expo/modules/backgroundnotificationhandler/BackgroundNotificationHandler.kt
+  - src/Navigation.tsx
+  - src/lib/hooks/useNotificationHandler.ts
+- id: Q10
+  question: Which Bluesky links open the installed app, and do iPhone and Android treat the same hosts?
+  mobile_specific: true
+  scorecard:
+  - M7
+  expected_answer: On iPhone, links to bsky.app and staging.bsky.app open the app, while go.bsky.app is
+    for the App Clip, and saved passwords can fill for both bsky.app and bsky.social. On Android, only
+    https://bsky.app is a verified app link, so a staging link stays in the browser. A post or profile
+    link opens on top of Home, so Back returns there. Paths that start with intent/ are actions, such
+    as composing, rather than screens.
+  key_points:
+  - point: iPhone universal links include production and staging. go.bsky.app is an App Clip domain.
+    any:
+    - staging.bsky.app open the app
+    - for the App Clip
+    - go.bsky.app
+    - universal links ios
+    - staging opens app
+    - app clip host
+    - production domain
+  - point: Password autofill is offered for both the app site and bsky.social.
+    any:
+    - passwords can fill
+    - bsky.app and bsky.social
+    - saved passwords
+    - autofill bsky.social
+    - password domains
+    - credential autofill
+    - both sites fill
+  - point: Android verified links are only bsky.app, so staging stays in the browser.
+    any:
+    - only https://bsky.app
+    - stays in the browser
+    - staging link
+    - android app links
+    - staging in browser
+    - verified bsky.app
+    - no staging deep link
+  sources:
+  - app.config.js
+  - src/lib/routes/linking.ts
+- id: Q11
+  question: What happens if someone opens a starter pack on iPhone without the full app installed?
+  mobile_specific: true
+  scorecard:
+  - M1
+  - M10
+  expected_answer: On iPhone, a starter pack link can open a small App Clip instead of the full app. It
+    shows the pack from bsky.app/start, bsky.app/starter-pack, or go.bsky.app, then presents an App Store
+    card when the person chooses to join and saves that pack. The full app reads the saved pack once on
+    first launch, clears it, and continues with that pack. Android has no App Clip and instead reads a
+    Play Store install referrer, also only the first time.
+  key_points:
+  - point: The App Clip previews a starter pack without the full app.
+    any:
+    - App Clip instead
+    - instead of the full app
+    - starter pack link
+    - clip without install
+    - lightweight starter
+    - preview pack clip
+    - mini app ios
+  - point: The installed app consumes the saved pack once and then clears it.
+    any:
+    - reads the saved pack once
+    - clears it
+    - on first launch
+    - consume saved once
+    - clear after read
+    - first launch pack
+    - one-time handoff
+  - point: Android uses the Play install referrer once, not an App Clip.
+    any:
+    - no App Clip
+    - Play Store install referrer
+    - only the first time
+    - play install referrer
+    - android no clip
+    - referrer once
+    - no app clip android
+  sources:
+  - app.config.js
+  - modules/BlueskyClip/ViewController.swift
+  - src/components/hooks/useLandingEntry.native.ts
+- id: Q12
+  question: Can a bug fix reach App Store and Play users without a store review, and what cannot?
+  mobile_specific: true
+  scorecard:
+  - M3
+  - M4
+  expected_answer: A JavaScript bug fix can reach App Store and Play users on the current app version
+    without a store review, as long as nothing native changed and the update targets that store build.
+    Production installs download it quietly about ten seconds after Home opens and apply it after the
+    app has been in the background for at least fifteen minutes, with no prompt, while TestFlight installs
+    are asked to relaunch immediately. A native change or a version bump is not published over the air.
+    Merges to main update the TestFlight channel only when the native fingerprint is unchanged, and otherwise
+    build a new binary. The website and local development builds do not receive these updates.
+  key_points:
+  - point: JavaScript fixes ship over the air to the same app version and the targeted store build.
+    any:
+    - without a store review
+    - current app version
+    - nothing native changed
+    - targets that store build
+    - js ota fix
+    - same store build
+    - no native delta
+    - skip app review
+  - point: Production applies the download silently after fifteen minutes away. TestFlight asks immediately.
+    any:
+    - ten seconds
+    - fifteen minutes
+    - no prompt
+    - asked to relaunch
+    - silent production ota
+    - 15 min background
+    - testflight relaunch ask
+    - home delay download
+  - point: Native changes and version bumps need a new binary. Main only over-the-air updates TestFlight
+      when the native fingerprint is clean.
+    any:
+    - native fingerprint is unchanged
+    - version bump
+    - new binary
+    - not published over the air
+    - native needs binary
+    - fingerprint unchanged
+    - bump needs store
+    - no ota native
+  sources:
+  - .github/workflows/bundle-deploy-eas-update.yml
+  - app.config.js
+  - docs/deploy-ota.md
+  - eas.json
+  - fingerprint.config.js
+  - src/lib/hooks/useOTAUpdates.ts
+  - src/lib/hooks/useOTAUpdates.web.ts
+- id: Q13
+  question: Before someone is age-verified, what can they still do, and when does the phone itself supply
+    an age?
+  mobile_specific: true
+  scorecard:
+  - M12
+  expected_answer: Access is none, safe, or full. Logged-out people and a failed rules download are treated
+    as safe, missing account details set access to none, and a finished server result of assured or blocked
+    is kept in a region that requires a check. The phone shares an age range only on iOS 26 or later and
+    Android 6 or later, and only if that region's rules allow a device check. That result stays on the
+    device and only counts in the region where it was taken, because the operating system does not sign
+    it. Web or an unsupported phone uses email verification instead. Anything short of full access turns
+    chat off and forces adult content off, a declared age under 18 turns group chats off, and saving a
+    birthdate under 18 sets incoming messages and group invites to no one.
+  key_points:
+  - point: Access is none, safe, or full, with different failure behavior
+    any:
+    - none, safe, or full
+    - treated as safe
+    - access to none
+    - assured or blocked
+    - three access tiers
+    - logged-out safe
+    - rules fail safe
+  - point: On-device age only on recent iOS and Android 6+, stored locally and region-bound
+    any:
+    - iOS 26
+    - Android 6
+    - stays on the device
+    - only counts in the region
+    - does not sign
+    - device age ios26
+    - android six plus
+    - region-local age
+    - os unsigned age
+  - point: Less than full access disables chat and adult content; under 18 disables groups
+    any:
+    - turns chat off
+    - adult content off
+    - group chats off
+    - under 18
+    - incoming messages
+    - chat turned off
+    - under 18 groups
+    - invites blocked minor
+  sources:
+  - src/ageAssurance/const.ts
+  - src/ageAssurance/state.ts
+  - src/ageAssurance/types.ts
+  - src/ageAssurance/useVerificationFlow.ts
+  - src/ageAssurance/util.ts
+  - src/state/birthdate.ts
+  - src/state/queries/messages/restrictChatSettings.ts
+- id: Q14
+  question: If I save a draft with photos on my phone, will those photos show up on the web or on another
+    phone?
+  mobile_specific: true
+  scorecard:
+  - M9
+  - M11
+  expected_answer: The text, content warnings, and reply settings are saved to the account, along with
+    this device's name and id. The photo and video files stay on the device that saved them, in the app's
+    files on a phone and in the browser's storage on the web. Another device can open the words but will
+    not load the media, and the draft says the media is stored on the other device. If the original device
+    has lost the files, it shows the draft as missing media.
+  key_points:
+  - point: Draft text and settings are saved on the account and tagged with the device
+    any:
+    - saved to the account
+    - device's name
+    - synced draft text
+    - tagged with device
+    - account-level draft
+    - device name id
+  - point: Media files remain on the originating phone or in browser storage
+    any:
+    - stay on the device
+    - browser's storage
+    - app's files
+    - media stays local
+    - phone file storage
+    - web local storage
+    - not uploaded media
+  - point: Other devices show the text but not the media
+    any:
+    - will not load the media
+    - stored on the other device
+    - missing media
+    - words cross-device
+    - media device-only
+    - missing on origin
+    - other device text
+  sources:
+  - src/view/com/composer/drafts/DraftItem.tsx
+  - src/view/com/composer/drafts/state/api.ts
+  - src/view/com/composer/drafts/state/queries.ts
+  - src/view/com/composer/drafts/state/storage.ts
+  - src/view/com/composer/drafts/state/storage.web.ts
+- id: Q15
+  question: If the experiment service is slow or down, does the app wait, and what is used to decide who
+    is in an experiment?
+  mobile_specific: true
+  scorecard:
+  - M14
+  expected_answer: Gates are loaded at startup with about a 2 second budget, and the app keeps going if
+    that load fails or times out. A later refresh waits about a quarter of a second when the app wants
+    to stay fast, or about a second and a half when it wants a fresh gate. Who sees a gate can depend
+    on platform, app version, the IP country and region, the account, whether it is on a Bluesky server,
+    language, and whether they opted into beta. The analytics session is not used to place someone in
+    an experiment. In beta settings, social proof on posts can be listed on every platform, but keeping
+    your place in Following is offered only on the phone.
+  key_points:
+  - point: Startup does not block on a failed or slow gate fetch
+    any:
+    - 2 second
+    - keeps going
+    - fails or times out
+    - 2s gate budget
+    - continues on timeout
+    - failed fetch ok
+    - non-blocking startup
+  - point: Later refreshes use a short or a longer wait
+    any:
+    - quarter of a second
+    - second and a half
+    - fresh gate
+    - 250ms fast refresh
+    - 1.5s fresh fetch
+    - short vs long
+    - deferred gate refresh
+  - point: Targeting uses platform, version, IP place, account, and beta, not the analytics session
+    any:
+    - IP country
+    - opted into beta
+    - analytics session is not
+    - Bluesky server
+    - platform version target
+    - ip geo targeting
+    - beta participation
+    - not session based
+  sources:
+  - src/analytics/features/index.ts
+  - src/analytics/features/types.ts
+  - src/analytics/index.tsx
+- id: Q16
+  question: After a feed loads, what does the app hide itself, and why can't adult content be turned on
+    from an iPhone?
+  mobile_specific: true
+  scorecard:
+  - M12
+  - M2
+  expected_answer: After a feed arrives, the app decides what to hide, warn, or blur from the viewer's
+    settings. Muted words are matched on the device, including against the author's content warning. A
+    mute is saved through the Bluesky app server. A block is a record on the person's own account. Posts
+    you hide are remembered on this device. On iPhone, adult content cannot be turned on in the app. The
+    screen sends you to bsky.app, and once it is on you can turn it off. If age assurance has adult content
+    off, that switch is forced off on every platform. A report is sent to the moderation service the person
+    picked, and the app does not decide the outcome.
+  key_points:
+  - point: The app applies hide, warn, and blur, including muted words, after the feed arrives
+    any:
+    - hide, warn, or blur
+    - muted words
+    - on the device
+    - content warning
+    - post-fetch filtering
+    - mute words local
+    - blur warn hide
+    - viewer moderation
+  - point: iOS cannot enable adult content; age assurance can force it off everywhere
+    any:
+    - cannot be turned on
+    - bsky.app
+    - turn it off
+    - forced off
+    - ios enable blocked
+    - redirect bsky.app
+    - assurance forces off
+    - external toggle adult
+  - point: Mutes go to the app server, blocks are account records, and hidden posts stay on the device
+    any:
+    - Bluesky app server
+    - record on the person's own account
+    - remembered on this device
+    - mutes via server
+    - blocks on account
+    - hidden posts local
+    - device-only hides
+  sources:
+  - src/components/moderation/ReportDialog/action.ts
+  - src/features/followingV2/home/queries/postFeed.ts
+  - src/lib/moderation/useLabelBehaviorDescription.ts
+  - src/screens/Moderation/index.tsx
+  - src/state/preferences/hidden-posts.tsx
+  - src/state/queries/profile.ts
+  - src/view/com/composer/labels/LabelsBtn.tsx
+- id: Q17
+  question: Who can reply to or quote a post, and does the app enforce that itself?
+  mobile_specific: false
+  scorecard:
+  - M11
+  expected_answer: On your own post you can allow anyone, nobody, people you follow, your followers, people
+    you mention, or people on your lists, and you can turn quote posts off. Those choices are saved with
+    the post, and the same screen can save them as the default for the next post. On a reply, who can
+    reply further is locked because reply settings belong to the thread author, while you can still turn
+    quotes of your own post off. The reply button is dimmed when the server says replies are disabled.
+    The app does not re-decide who is allowed to reply.
+  key_points:
+  - point: Reply audience and quotes are chosen by the author and stored with the post
+    any:
+    - anyone
+    - nobody
+    - people you follow
+    - your followers
+    - people you mention
+    - your lists
+    - quote posts off
+    - saved with the post
+    - author sets audience
+    - quotes configurable
+    - lists gate replies
+    - stored on publish
+  - point: The choice can become the default, and replies in someone else's thread cannot change it
+    any:
+    - default for the next
+    - thread author
+    - locked
+    - default next post
+    - thread gate locked
+    - can't widen replies
+    - original author
+  - point: The server tells the app to disable replies
+    any:
+    - server says
+    - does not re-decide
+    - reply button is dimmed
+    - server disables reply
+    - dimmed reply ui
+    - no client override
+    - server threadgate
+  sources:
+  - src/components/PostControls/index.tsx
+  - src/components/dialogs/PostInteractionSettingsDialog.tsx
+  - src/state/queries/threadgate/types.ts
+  - src/view/com/composer/threadgate/ThreadgateBtn.tsx
+- id: Q18
+  question: What can someone do with a post — like, repost, quote, save, delete, or edit it?
+  mobile_specific: false
+  scorecard: []
+  expected_answer: A signed-in user can reply, like, repost, or quote a post, and can save it to saved
+    posts or remove that save later. Like, repost, and quote can each be undone, but they are refused
+    if either person has blocked the other. The author can pin one post to their profile, and pinning
+    a different post replaces that pin. The author can delete the post, and it cannot be recovered. There
+    is no way to edit the post's text; the author can only change interaction settings.
+  key_points:
+  - point: Users can like, repost, and quote a post, and undo those.
+    any:
+    - like a post
+    - repost it
+    - quote it
+    - undo a like
+    - remove the repost
+    - bookmark save
+    - undo repost
+    - undo like
+    - quote repost reply
+  - point: The author can delete the post and cannot get it back.
+    any:
+    - delete the post
+    - cannot be recovered
+    - can't recover it
+    - only the author
+    - author deletes forever
+    - no undelete
+    - delete irreversible
+    - only author delete
+  - point: The post text cannot be edited after publishing.
+    any:
+    - cannot edit
+    - can't edit the text
+    - no edit button
+    - not editable
+    - text immutable
+    - no post edit
+    - interaction settings only
+    - published text fixed
+  sources:
+  - src/components/PostControls/BookmarkButton.tsx
+  - src/components/PostControls/PostMenu/PostMenuItems.tsx
+  - src/components/PostControls/index.tsx
+  - src/state/queries/pinned-post.ts
+- id: Q19
+  question: For the person doing it, how is muting an account different from blocking one?
+  mobile_specific: false
+  scorecard: []
+  expected_answer: Muting takes that account's posts out of your feeds and your notifications, and the
+    mute is completely private. A muted account can still reply, mention you, and otherwise interact with
+    you. Blocking stops them from replying in your threads, mentioning you, or interacting with you. You
+    will not see their content, and they are prevented from seeing yours; if they blocked you, the app
+    says you cannot view their content.
+  key_points:
+  - point: A mute hides their posts from your feeds and notifications.
+    any:
+    - removed from your feed
+    - out of your feeds
+    - from your notifications
+    - hides their posts
+    - mute silences feed
+    - mute hides notifications
+    - private moderation
+    - feeds without them
+  - point: Muted accounts can still interact with you.
+    any:
+    - can still interact
+    - can still reply
+    - can still mention you
+    - mute allows replies
+    - mute allows mentions
+    - one-way filter
+    - still can interact
+  - point: Blocked accounts cannot reply, mention, or interact.
+    any:
+    - cannot reply
+    - cannot mention you
+    - cannot interact
+    - stops them interacting
+    - block stops replies
+    - block stops mentions
+    - hide each other's
+    - no interaction blocked
+  sources:
+  - src/components/moderation/BlockDialog.tsx
+  - src/lib/moderation/useModerationCauseDescription.ts
+  - src/screens/ProfileList/components/SubscribeMenu.tsx
+  - src/view/screens/ModerationBlockedAccounts.tsx
+  - src/view/screens/ModerationMutedAccounts.tsx
+- id: Q20
+  question: Who is allowed to start a direct message with me?
+  mobile_specific: false
+  scorecard: []
+  expected_answer: In Chat settings you choose Everyone, People I follow, or No one. If you have never
+    set it, the app treats it as People I follow, so only accounts you follow can start a new chat with
+    you. Conversations that already exist stay open no matter which option you pick. The message button
+    is shown only when the chat service says a chat is allowed, and you must verify your email before
+    you can send one.
+  key_points:
+  - point: The three choices are everyone, people you follow, or no one.
+    any:
+    - everyone
+    - people I follow
+    - no one
+    - people you follow
+    - dm privacy three
+    - everyone follow none
+    - chat eligibility
+    - who can dm
+  - point: The unset default is people you follow.
+    any:
+    - defaults to following
+    - people you follow
+    - only accounts you follow
+    - until you change it
+    - default people follow
+    - unset means follow
+    - followers can start
+    - implicit following
+  - point: Existing conversations are not closed by the setting.
+    any:
+    - existing conversations continue
+    - ongoing chats stay
+    - does not end existing
+    - already exist stay open
+    - existing chats stay
+    - setting not retroactive
+    - ongoing convos open
+    - won't close threads
+  sources:
+  - lexicons/chat/bsky/actor/declaration.json
+  - src/components/dms/MessageProfileButton.tsx
+  - src/components/dms/util.ts
+  - src/screens/Messages/Settings.tsx
+  - src/state/queries/messages/actor-declaration.ts
