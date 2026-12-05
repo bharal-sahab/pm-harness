@@ -47,7 +47,24 @@ ID_RE = re.compile(r"^[A-Z]+-[a-z0-9]+(?:-[a-z0-9]+)*$")
 CAP_RE = re.compile(r"^#{2,4}\s+(CAP-[a-z0-9-]+)", re.M)
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 CITE_RE = re.compile(r"`([A-Za-z0-9_.@\-\[\]]+(?:/[A-Za-z0-9_.@\-\[\]]+)+\.[A-Za-z0-9]+)(?::\d+(?:-\d+)?)?`")
+# Top-level files (`README.md`, `app.config.js`) count only when they exist in --repo;
+# otherwise names like `order.placed` would read as citations.
+TOP_CITE_RE = re.compile(r"`([A-Za-z0-9_@\-][A-Za-z0-9_.@\-]*\.[A-Za-z0-9]+)(?::\d+(?:-\d+)?)?`")
 SKIP_FILES = {"CONVENTIONS.md"}
+PLATFORMS_SECTIONS = (
+    "Surfaces",
+    "Platform differences",
+    "Releases and updates",
+    "Versions in the wild",
+    "Permissions",
+    "Push notifications",
+    "Links into the app",
+    "App lifecycle and offline",
+    "Data on the device",
+    "Native code and extensions",
+    "Device and OS support",
+    "Store and regional rules",
+)
 
 
 # --------------------------------------------------------------------------- YAML
@@ -200,6 +217,46 @@ def as_list(value):
     return value if isinstance(value, list) else [value]
 
 
+def platforms_section_bodies(body: str) -> dict[str, str]:
+    sections: dict[str, str] = {}
+    current: str | None = None
+    buf: list[str] = []
+    for line in body.splitlines():
+        if line.startswith("## "):
+            if current is not None:
+                sections[current] = "\n".join(buf)
+            current = line[3:].strip()
+            buf = []
+        elif current is not None:
+            buf.append(line)
+    if current is not None:
+        sections[current] = "\n".join(buf)
+    return sections
+
+
+def check_mobile_platforms(rep: Report, pm_dir: Path, config: dict, strict: bool) -> None:
+    if "mobile" not in as_list(config.get("platforms")):
+        return
+    overview = pm_dir / "product" / "OVERVIEW.md"
+    if not overview.exists():
+        return
+    rel_platforms = Path("product") / "platforms.md"
+    platforms_path = pm_dir / rel_platforms
+    report = rep.error if strict else rep.warn
+    if not platforms_path.exists():
+        report(rel_platforms, "missing platforms.md (required when platforms includes mobile)")
+        return
+    _, body = split_frontmatter(platforms_path.read_text())
+    if body is None:
+        body = ""
+    sections = platforms_section_bodies(body)
+    for title in PLATFORMS_SECTIONS:
+        if title not in sections:
+            report(rel_platforms, f"platforms.md missing required section `## {title}`")
+        elif not sections[title].strip():
+            report(rel_platforms, f"platforms.md section `## {title}` has no content")
+
+
 def check(pm_dir: Path, repo: Path | None, strict: bool) -> Report:
     rep = Report()
     if not pm_dir.is_dir():
@@ -286,6 +343,8 @@ def check(pm_dir: Path, repo: Path | None, strict: bool) -> Report:
                 rep.error(rel, f"broken link `{target}`")
 
         cites = CITE_RE.findall(body)
+        if repo is not None:
+            cites += [c for c in TOP_CITE_RE.findall(body) if (repo / c).is_file()]
         for cite in cites:
             _check_code_path(rep, rel, cite, repo, excludes, strict_missing=False)
         if art_type in ("product-page", "journey") and not cites and rel.name != "open-questions.md":
@@ -295,6 +354,7 @@ def check(pm_dir: Path, repo: Path | None, strict: bool) -> Report:
         for ref in as_list(fm.get("derived_from")) + as_list(fm.get("epic")):
             if ref and ref not in docs:
                 rep.error(rel, f"references unknown artifact `{ref}`")
+    check_mobile_platforms(rep, pm_dir, config, strict)
     return rep
 
 

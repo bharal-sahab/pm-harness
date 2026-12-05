@@ -1,0 +1,326 @@
+answers:
+  - id: Q01
+    answer: >
+      On phones the shell uses a bottom bar for Home, Search, Notifications,
+      Profile, and Messages, plus additional destinations in the tab navigator.
+      The web client uses the same screens in one stack, but Search is labeled
+      Explore. On wider layouts a desktop left nav exists; for example Atmosphere
+      appears there when its flag is on, and the moderation inbox badge uses that
+      chrome. Tablet native behavior matches phone for sign-in gating (logged-out
+      without a session). Fine-grained tablet layout differences beyond that were
+      not mapped.
+    citations:
+      - src/view/shell/bottom-bar/BottomBar.tsx:135
+      - src/Navigation.tsx:670
+      - src/Navigation.tsx:934
+      - src/view/shell/desktop/LeftNav.tsx:706
+      - src/view/shell/createNativeStackNavigatorWithAuth.tsx:124
+    pages_used:
+      - OVERVIEW.md
+      - capabilities.md
+      - integrations.md
+    confidence: medium
+
+  - id: Q02
+    answer: >
+      Yes, visitors can browse some of the product without an account on the web:
+      public profiles, individual posts, search, and starter-pack URLs are not
+      marked as requiring a session. On iOS, Android, and tablet native, anyone
+      without a session sees the logged-out screen instead of main routes.
+      Sign-up collects email, password, birth date, and handle in that order on
+      all platforms; the knowledge base does not describe a different web-only
+      signup path.
+    citations:
+      - src/routes.ts:33
+      - src/view/shell/createNativeStackNavigatorWithAuth.tsx:124
+      - src/Navigation.tsx:937
+      - src/routes.ts:39
+      - src/screens/Signup/state.ts:18
+    pages_used:
+      - OVERVIEW.md
+      - capabilities.md
+      - journeys/create-account.md
+    confidence: high
+
+  - id: Q03
+    answer: >
+      The app is built to remember a signed-in session so members can return
+      without signing in again, and it can hold multiple accounts to switch
+      between. Pinned feeds and the selected Home feed are remembered from saved
+      preferences, and some choices (such as require-alt-text) are stored per
+      device. Age-assurance device signals stay on the device by region. What
+      else is persisted locally versus refetched, and what caches are cleared
+      on restart, is not documented in the knowledge base.
+    citations:
+      - src/state/session/types.ts:9
+      - src/view/screens/Home.tsx:136
+      - src/state/preferences/alt-text-required.tsx:29
+      - src/ageAssurance/types.ts:7
+    pages_used:
+      - data-model.md
+      - capabilities.md
+      - how-it-is-built.md
+      - _meta.yaml
+    confidence: low
+
+  - id: Q04
+    answer: >
+      The knowledge base does not describe foreground/background lifecycle,
+      resume behavior, or routing when the app opens from a notification tap.
+      It notes a native push notification extension exists but marks those
+      module internals as not covered.
+    citations:
+      - modules/BlueskyNSE/README.md
+    pages_used:
+      - how-it-is-built.md
+      - _meta.yaml
+    confidence: unknown
+
+  - id: Q05
+    answer: >
+      The mobile app targets iOS and Android via React Native and Expo; the
+      same product also ships on the web at bsky.app with minimum browser
+      versions listed in engineering docs that were not opened here. Documented
+      native-only behavior includes Following v2 place-keeping when that flag
+      is on. The web Search tab title is Explore rather than Search. Specific
+      iPhone-versus-Android UI or permission differences beyond native-only
+      features are not spelled out in the knowledge base.
+    citations:
+      - src/view/shell/bottom-bar/BottomBar.tsx:135
+      - src/features/followingV2/eligibility.ts:21
+      - src/Navigation.tsx:934
+    pages_used:
+      - OVERVIEW.md
+      - capabilities.md
+      - how-it-is-built.md
+    confidence: medium
+
+  - id: Q06
+    answer: >
+      Settings includes dedicated Language and Accessibility screens, but the
+      knowledge base does not say which language a fresh install uses or how
+      that default is chosen. Translation files and the localization pipeline
+      are explicitly excluded from coverage, so which accessibility toggles
+      exist and what they control is unknown here beyond the menu entry.
+    citations:
+      - src/screens/Settings/
+    pages_used:
+      - capabilities.md
+      - _meta.yaml
+    confidence: unknown
+
+  - id: Q07
+    answer: >
+      Home requests push notification permission when the Home screen is focused.
+      Whether the OS prompt can appear more than once in the same visit, or how
+      the app handles a prior denial, is not documented in the knowledge base.
+    citations:
+      - src/view/screens/Home.tsx:141
+    pages_used:
+      - capabilities.md
+    confidence: medium
+
+  - id: Q08
+    answer: >
+      Sign-up may require a captcha when the server demands phone verification,
+      which blocks submit until a verification code is present. Onboarding can
+      offer find-contacts steps, and contact import can be turned off by remote
+      flags. A full inventory of which iOS/Android permissions are requested at
+      install versus on first use (camera, photos, notifications, contacts, etc.)
+      is not in the knowledge base.
+    citations:
+      - src/screens/Signup/state.ts:317
+      - src/screens/Onboarding/state.ts:9
+      - src/analytics/features/types.ts:13
+    pages_used:
+      - capabilities.md
+      - journeys/create-account.md
+    confidence: low
+
+  - id: Q09
+    answer: >
+      The product map documents push token registration and notification types,
+      but not the navigation target after someone taps a push, nor any difference
+      when the app was cold versus already open. Native notification extension
+      behavior is listed as out of scope.
+    citations:
+      - lexicons/app/bsky/notification/registerPush.json
+    pages_used:
+      - capabilities.md
+      - how-it-is-built.md
+      - _meta.yaml
+    confidence: unknown
+
+  - id: Q10
+    answer: >
+      Documented web entry points include public profile, post, search, list, and
+      starter-pack routes on bsky.app, plus embed traffic via embed.bsky.app.
+      Opening a /start/:name/:rkey starter-pack link while signed in routes to the
+      starter pack screen. Whether the same hosts open the installed native app
+      on iPhone versus Android, and the exact universal-link configuration, is not
+      covered.
+    citations:
+      - src/routes.ts:39
+      - src/routes.ts:91
+      - src/view/screens/Home.tsx:74
+      - src/lib/constants.ts:18
+    pages_used:
+      - OVERVIEW.md
+      - capabilities.md
+    confidence: low
+
+  - id: Q11
+    answer: >
+      The repo includes a native App Clip module alongside the full app, but clip
+      behavior when someone opens a starter pack without the full install is not
+      documented in the knowledge base (native module internals were excluded).
+    citations:
+      - modules/BlueskyNSE/README.md
+    pages_used:
+      - how-it-is-built.md
+      - _meta.yaml
+    confidence: unknown
+
+  - id: Q12
+    answer: >
+      Engineering docs in the map describe OTA as delivering an updated JavaScript
+      bundle without a new store build. That implies many in-app bug fixes can
+      ship over the air on iOS and Android. Native modules, store binaries, and
+      anything requiring new native code or store review are outside that path; the
+      deploy-ota doc itself was not opened, so limits and exclusions are incomplete.
+    citations:
+      - docs/deploy-ota.md
+    pages_used:
+      - how-it-is-built.md
+    confidence: medium
+
+  - id: Q13
+    answer: >
+      Before age assurance finishes, access can be unknown, and the full app is
+      replaced when access is none or account data for the check fails. Age
+      assurance can set flags such as adult content off and chat off. On-device
+      age signals stay on the device and are tied to capture region. What members
+      with pending or partial access can still do, and exact safe versus full
+      rules, are open questions delegated partly to the shared SDK.
+    citations:
+      - src/view/shell/index.tsx:269
+      - src/ageAssurance/types.ts:22
+      - src/ageAssurance/types.ts:7
+      - src/ageAssurance/types.ts:50
+    pages_used:
+      - capabilities.md
+      - data-model.md
+      - open-questions.md
+    confidence: low
+
+  - id: Q14
+    answer: >
+      Drafts can be saved locally up to 1,000 graphemes and can include media in
+      the composer, with errors when limits are exceeded. The knowledge base does
+      not say whether draft bodies or attached photos sync to the account host,
+      web, or another phone, so cross-device photo draft continuity is unknown.
+    citations:
+      - src/lib/constants.ts:69
+      - src/view/com/composer/Composer.tsx:750
+      - src/view/com/composer/Composer.tsx:737
+    pages_used:
+      - capabilities.md
+      - journeys/publish-a-post.md
+    confidence: unknown
+
+  - id: Q15
+    answer: >
+      Feature flags come from GrowthBook. If the GrowthBook fetch fails, the app
+      still runs. On web, bskyweb can embed a GrowthBook snapshot in the HTML so
+      first paint does not wait on a live fetch. Beta features visible in settings
+      require GrowthBook rules that target the beta-user attribute plus an in-app
+      description.
+    citations:
+      - bskyweb/README.md:69
+      - bskyweb/README.md:81
+      - src/analytics/features/index.ts:178
+    pages_used:
+      - integrations.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q16
+    answer: >
+      Labels from subscribed labelers and moderation services change what content
+      the app shows; the full label catalog and per-label UI were not mapped.
+      Age assurance can force adult content off via product flags. The knowledge
+      base does not explain why adult content cannot be turned on specifically on
+      iPhone, or what is hidden after a feed finishes loading beyond label-driven
+      moderation.
+    citations:
+      - src/ageAssurance/types.ts:50
+      - src/lib/constants.ts:207
+    pages_used:
+      - capabilities.md
+      - open-questions.md
+      - _meta.yaml
+    confidence: low
+
+  - id: Q17
+    answer: >
+      Reply permission is stored on a threadgate record tied to the root post; an
+      empty allow-list means nobody can reply. Quote and embed permission live on a
+      separate postgate record. The composer blocks quoting when the author disabled
+      quote posts, so the client enforces at least that rule before publish; broader
+      enforcement of every threadgate rule in the UI was not traced end to end.
+    citations:
+      - lexicons/app/bsky/feed/threadgate.json
+      - lexicons/app/bsky/feed/postgate.json:32
+      - src/view/com/composer/Composer.tsx:1141
+    pages_used:
+      - capabilities.md
+      - data-model.md
+      - domain-glossary.md
+    confidence: medium
+
+  - id: Q18
+    answer: >
+      Members can like, repost, quote, and reply unless limits apply; bookmarks
+      save posts through the AppView. Draft save is separate from publishing.
+      Deleting one's own post and editing post text after publish are not described
+      in the capability map, though profile fields can be edited and replying to a
+      deleted parent shows a specific error.
+    citations:
+      - src/state/queries/bookmarks/useBookmarkMutation.ts:33
+      - lexicons/app/bsky/feed/like.json
+      - src/view/com/composer/Composer.tsx:1139
+    pages_used:
+      - capabilities.md
+      - data-model.md
+    confidence: medium
+
+  - id: Q19
+    answer: >
+      Unfollow stops seeing someone because you no longer follow them. Mute hides
+      an account without removing the follow record; a full mute also clears a
+      repost-only mute. Block is a separate graph record used for moderation and
+      affects messaging when a block exists between people.
+    citations:
+      - src/state/queries/profile.ts:476
+      - src/state/queries/profile.ts:447
+      - src/state/messages/convo/agent.ts:1203
+    pages_used:
+      - domain-glossary.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q20
+    answer: >
+      Chat failures document server-side rules: a recipient may require incoming
+      messages only from people they follow, or may have disabled incoming messages
+      entirely; those cases make a new message unrecoverable. Email verification on
+      Bluesky-hosted newer accounts gates starting a chat. Other inbox policies and
+      UI copy for blocked senders were not fully traced.
+    citations:
+      - src/state/messages/convo/agent.ts:1215
+      - src/screens/Messages/ChatList.tsx:169
+      - src/state/email-verification.tsx:39
+    pages_used:
+      - capabilities.md
+      - journeys/send-a-message.md
+    confidence: medium

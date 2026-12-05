@@ -1,0 +1,100 @@
+generated_by: product-map
+harness_version: "0.1.0"
+source_commit: 9747031e9b73e33d671f3db94dfc0e917bd7864c
+generated_at: 2026-11-16
+depth: standard
+exclude_paths:
+  - assets/illustrations
+  - assets/icons/ui
+  - assets/app-icons
+  - assets/splash
+  - assets/images
+  - assets/kawaii.png
+  - assets/kawaii_smol.png
+  - assets/logo.png
+  - assets/favicon.png
+  - assets/default-avatar.png
+  - assets/icon-android-foreground.png
+  - assets/icon-android-monochrome.png
+  - assets/icon-android-notification.png
+  - code-signing
+page_sources:
+  capabilities.md:
+    - src/screens
+    - src/view
+    - src/state
+    - src/features
+    - src/ageAssurance
+    - src/lib
+    - lexicons
+    - bskylink
+    - bskyweb
+  data-model.md:
+    - lexicons
+    - src/state
+    - src/lib
+    - src/view/com/composer
+    - src/view/shell
+  integrations.md:
+    - src/state/session
+    - src/analytics/features
+    - src/lib/constants.ts
+    - src/features
+    - bskyweb
+    - bskylink
+    - lexicons
+  how-it-is-built.md:
+    - src/state/session
+    - src/view/shell
+    - src/analytics/features
+    - lexicons
+    - bskyweb
+    - bskylink
+    - bskyembed
+    - modules
+    - docs
+  domain-glossary.md:
+    - lexicons
+    - src/lib
+    - src/state
+    - src/screens
+    - src/analytics/features
+  OVERVIEW.md:
+    - src/Navigation.tsx
+    - src/routes.ts
+    - src/view/shell
+    - src/state/session
+    - bskyweb
+    - bskylink
+  journeys/create-account.md:
+    - src/screens/Signup
+    - src/screens/Onboarding
+    - src/screens/SignupQueued.tsx
+    - src/state/session
+    - src/view/shell
+  journeys/publish-a-post.md:
+    - src/view/com/composer
+    - lexicons/app/bsky/feed
+    - src/view/screens/Home.tsx
+    - src/lib/constants.ts
+  journeys/follow-someone.md:
+    - src/state/queries/profile.ts
+    - lexicons/app/bsky/graph
+    - src/routes.ts
+  journeys/send-a-message.md:
+    - src/screens/Messages
+    - src/state/messages
+    - src/state/email-verification.tsx
+    - lexicons/chat/bsky/convo
+not_covered:
+  - Native module internals (share extension, notification service extension, clip, widgets), except a one-line note in how-it-is-built
+  - Full moderation label catalog and the behavior of each label
+  - Ozone admin tools beyond the in-app inbox and the takedown appeal
+  - Search ranking and the Search screen's empty and error states
+  - Contact matching and the GIF picker
+  - Translation catalogs and the localization pipeline
+  - Storybook and debug routes
+  - Following v2 persistence, beyond the flag and eligibility comments
+  - Atmosphere screen components, beyond the lexicon notes and the desktop nav flag
+  - Live events feature, beyond the live-now host list
+  - Licensed artwork, brand images, and code-signing/certificate.pem

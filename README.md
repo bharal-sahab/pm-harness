@@ -20,6 +20,8 @@ The scripts need only Python 3.10 or later, with no packages to install.
 Every example below is real output from running the skills on
 [Medusa](https://github.com/medusajs/medusa), a large open-source commerce platform (a
 TypeScript monorepo with about 35 modules). Browse it all in [examples/medusa](examples/medusa/).
+For a mobile app, see the [Bluesky case study](case-studies/bluesky-mobile/) and its map in
+[examples/bluesky](examples/bluesky/).
 
 **1. "Map this product for me."** The `product-map` skill writes
 [an overview](examples/medusa/pm/product/OVERVIEW.md),
@@ -149,11 +151,14 @@ get oriented on a new product.
   with key points and a rubric. The first run [failed](evals/results/medusa-run1/report.md)
   on one question because the map did not record user-facing errors. We fixed the
   `product-map` skill, and the [second run](evals/results/medusa-run2/report.md) passed all 20.
+- The [Bluesky case study](case-studies/bluesky-mobile/) ran the harness blind on a mobile
+  app, measured what it missed with 20 more golden questions and a mobile scorecard, fixed
+  the gaps, and re-ran it. It also records what the agents got wrong along the way.
 - CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) does three things on every change:
   - validates every skill against the Agent Skills spec;
   - runs every script on the example;
-  - downloads Medusa at the exact commit the example was built from and checks that every
-    citation resolves.
+  - downloads Medusa and Bluesky at the exact commits the examples were built from and
+    checks that every citation resolves.
 - [evals/run-cross-agent.sh](evals/run-cross-agent.sh) runs the same questions headless
   through Claude Code, Codex, or Cursor, so you can compare agents.
 

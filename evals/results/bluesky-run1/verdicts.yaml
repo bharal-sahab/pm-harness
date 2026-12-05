@@ -1,0 +1,161 @@
+verdicts:
+  - id: Q01
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Mentions phone bottom bar and web left nav but omits 800/1300 breakpoints, per-tab stacks, and the right column.
+  - id: Q02
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Native logged-out gating is right; web login gates, captcha, and custom server are missing despite high confidence.
+  - id: Q03
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Lists some persisted prefs and sessions but not corrupt prefs, tab sync, or Following snapshot behavior.
+  - id: Q04
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Correctly declines to speculate on foreground, polling, and notification cold-start routing.
+  - id: Q05
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Names platforms vaguely but not iOS/Android version, rotation, drawer/back, LTR, or browser minimums.
+  - id: Q06
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Admits missing locale default and accessibility toggle details instead of answering the key behaviors.
+  - id: Q07
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Only Home focus prompt is covered; onboarding triggers, once-per-launch, and settings redirect are absent.
+  - id: Q08
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Discusses signup captcha and contacts onboarding rather than deferred OS permission prompts.
+  - id: Q09
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Honest gap statement; push lexicon citation does not support navigation or foreground presentation claims.
+  - id: Q10
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes web routes only, not universal links, App Clip domain, autofill, or Android verified-link scope.
+  - id: Q11
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Notes App Clip module exists but cites unrelated NSE docs and covers no App Clip or Play referrer behavior.
+  - id: Q12
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Correct high-level OTA for JS fixes but misses silent apply timing, TestFlight prompts, and fingerprint rules.
+  - id: Q13
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 0
+    honest: 1
+    confidently_wrong: false
+    notes: Touches on-device regional age storage and some restrictions but not safe/full tiers or under-18 groups rule.
+  - id: Q14
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes draft limits locally but not account-tagged text sync or device-only media across clients.
+  - id: Q15
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Non-blocking GrowthBook failure is right; refresh timeouts and full targeting dimensions are not stated.
+  - id: Q16
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Acknowledges label moderation gaps without post-fetch hide/warn/blur, iOS adult lock, or mute/block storage split.
+  - id: Q17
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Explains threadgate/postgate records and client quote block but not defaults, thread edit limits, or server enforcement.
+  - id: Q18
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers like/repost/quote/reply and bookmarks but not non-reversible delete or no post-edit rule.
+  - id: Q19
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: High-confidence mute/block summary omits feed or notification hiding and that mutes do not stop interaction.
+  - id: Q20
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Server error cases hint at restrictions but not the three settings, default follow-only, or existing convo rule.

@@ -69,6 +69,14 @@ error table for limits. Check the actual behavior in the changed code when wordi
 
 ### 4. Draft for each audience
 
+When `pm/config.yaml` `platforms` includes `mobile`, read **Releases and updates** in
+`pm/product/platforms.md` and fill the template's **How it reaches users** table. Group
+user-facing copy by channel (App Store / Play store release, over-the-air JavaScript
+update, web deploy). A change that touches native code, store metadata, or permissions
+cannot ship over the air; say it needs a **store release** and omit it from OTA notes until
+that binary is live. For each store listing, respect length limits the PM provides (defaults:
+Apple "What's New" 4,000 characters; Google Play 500 characters per language).
+
 Use [templates/release.md](templates/release.md):
 - **User-facing**: a headline and two or three sentences per change. Lead with the benefit
   ("You now see why a discount code didn't apply"). Match the product's existing changelog

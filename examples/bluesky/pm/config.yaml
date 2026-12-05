@@ -1,0 +1,33 @@
+# PM harness configuration. See pm/CONVENTIONS.md.
+product_name: social-app
+platforms: [web, mobile]
+audiences: [members, visitors]
+depth: standard
+tracker:
+  system: null
+  project_key: null
+  default_issue_type: Story
+exclude_paths:
+  - assets/illustrations
+  - assets/icons/ui
+  - assets/icons/brands
+  - assets/icons/community
+  - assets/app-icons
+  - assets/images
+  - assets/splash
+  - assets/logo.png
+  - assets/favicon.png
+  - assets/default-avatar.png
+  - assets/kawaii.png
+  - assets/kawaii_smol.png
+  - assets/icon-android-foreground.png
+  - assets/icon-android-monochrome.png
+  - assets/icon-android-notification.png
+  - bskyembed/assets
+  - src/view/icons/Logo.tsx
+  - src/view/icons/Logomark.tsx
+  - src/view/icons/LogomarkWithType.tsx
+  - src/view/icons/Logotype.tsx
+  - src/components/ShareDialog/icons.tsx
+  - modules/BlueskyClip/Images.xcassets/AppIcon.appiconset
+glossary_overrides: {}

@@ -1,0 +1,180 @@
+verdicts:
+  - id: Q01
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Describes tabs and web stack but misses breakpoint sidebar, history model, and right column rules.
+
+  - id: Q02
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers logged-out web browse and gated chat or notifications; omits native welcome gate and signup steps.
+
+  - id: Q03
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: States corrupt prefs wipe accounts; misses web tab sync and Following snapshot cache behavior.
+
+  - id: Q04
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Appropriately admits the map lacks foreground resume and notification-open behavior.
+
+  - id: Q05
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Gives SDK versions and feature deltas but not rotation, back gesture, LTR, or web minimum width.
+
+  - id: Q06
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Honest that default locale and a11y controls were not mapped beyond settings routes.
+
+  - id: Q07
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Does not answer prompt timing or once-per-launch rule; states gap clearly.
+
+  - id: Q08
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Deferred camera and no mic are right; location confirm flow and optional Android camera are incomplete.
+
+  - id: Q09
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Frank that tap destinations and foreground versus background presentation were not documented.
+
+  - id: Q10
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Covers iOS universal and App Clip hosts; omits autofill domains and Android staging staying in browser.
+
+  - id: Q11
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Notes App Clip infrastructure but not preview behavior, deferred pack handoff, or Android referrer.
+
+  - id: Q12
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Explains JS OTA for store version; misses 15-minute rule, TestFlight prompt, and fingerprint gating.
+
+  - id: Q13
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Mentions on-device age platforms and gates; lacks none or safe or full tiers and chat or adult limits.
+
+  - id: Q14
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Correctly leaves cross-device draft media as an open question without asserting sync behavior.
+
+  - id: Q15
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Names GrowthBook but not startup blocking, refresh timeouts, or targeting attributes.
+
+  - id: Q16
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Admits feed hide rules and iOS adult-content toggle were not traced in the map.
+
+  - id: Q17
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Author rules and host records are covered; misses defaulting and server-driven disable semantics.
+
+  - id: Q18
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Lists like, repost, quote, bookmark; honestly omits undo, author delete, and no post edit.
+
+  - id: Q19
+    key_points_covered: [false, false, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Blocking interaction limits are stated; mute feed or notification scope and muted-user interaction are not.
+
+  - id: Q20
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: DM audience choices and default follow-only are correct; existing threads unaffected is not stated.

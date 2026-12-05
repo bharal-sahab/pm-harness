@@ -78,6 +78,9 @@ does not count.
   existing consumers could break (from the tech impact's consumer list). Flag any migration.
 - **Test plan**: map tests in the diff to test-plan cases (`TC-`) where you can.
 - **Feature flags**: if the PRD or story needs a flag, check that the change sits behind it.
+- **Store release** (when `pm/config.yaml` `platforms` includes `mobile`): if the diff map
+  lists files under **Needs store release**, say the change cannot reach users on the
+  current store build until a new binary ships. Over-the-air updates cover JavaScript only.
 
 ### 5. Write the report
 

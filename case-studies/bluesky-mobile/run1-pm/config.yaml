@@ -1,0 +1,25 @@
+# PM harness configuration. See pm/CONVENTIONS.md.
+product_name: social-app
+platforms: [web, mobile]
+audiences: [members, visitors]
+depth: standard                # quick | standard | deep
+tracker:
+  system: null                 # jira | linear | null (markdown only)
+  project_key: null
+  default_issue_type: Story
+exclude_paths:
+  - assets/illustrations
+  - assets/icons/ui
+  - assets/app-icons
+  - assets/splash
+  - assets/images
+  - assets/kawaii.png
+  - assets/kawaii_smol.png
+  - assets/logo.png
+  - assets/favicon.png
+  - assets/default-avatar.png
+  - assets/icon-android-foreground.png
+  - assets/icon-android-monochrome.png
+  - assets/icon-android-notification.png
+  - code-signing
+glossary_overrides: {}

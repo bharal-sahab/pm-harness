@@ -38,6 +38,18 @@ flowchart LR
 **What changed:** <list>
 **Entry points covered:** <list>
 
+<!-- Include the section below only when pm/config.yaml platforms includes mobile. -->
+
+## Surfaces checklist (mobile)
+
+| Surface | In scope for this change | Layout notes (phone / tablet / web widths) | Store build only? |
+|---------|--------------------------|----------------------------------------------|-------------------|
+| iOS phone | | | |
+| iOS tablet | | | |
+| Android phone / tablet | | | |
+| Web | | | |
+| Widget, App Clip, share extension, notification extension, other | | | |
+
 ## Screens affected
 
 | Screen or surface | Today | Change | Kind |

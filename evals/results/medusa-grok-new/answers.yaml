@@ -1,0 +1,273 @@
+answers:
+  - id: Q01
+    answer: >
+      When card authorization fails at checkout, the Store API still responds with HTTP 200
+      and returns the cart together with the message "Payment authorization failed." The
+      order is not finalized in that response path, so the shopper can fix payment and try
+      again. Payment steps that need more detail (for example 3-D Secure) use a similar
+      pattern with "More information is required for payment."
+    citations:
+      - packages/core/core-flows/src/payment/steps/authorize-payment-session.ts:95
+      - packages/medusa/src/api/store/carts/[id]/complete/route.ts:64
+    pages_used:
+      - journeys/shopper-checkout.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q02
+    answer: >
+      Yes. A cart can have empty customer_id and email, and the order created at completion
+      can also have no customer. Checkout does not require creating a shopper account in the
+      knowledge base; linking a customer only happens when the cart already has one.
+    citations:
+      - packages/modules/cart/src/models/cart.ts:23
+      - packages/core/core-flows/src/cart/workflows/complete-cart.ts:525
+      - packages/modules/order/src/models/order.ts:28
+    pages_used:
+      - capabilities.md
+      - journeys/shopper-checkout.md
+    confidence: high
+
+  - id: Q03
+    answer: >
+      No split across multiple cards or methods at checkout. Completion authorizes only the
+      first processable payment session, and the workflow comment assumes one active session.
+      There is no described flow to combine two payment sessions for one cart total.
+    citations:
+      - packages/core/core-flows/src/cart/workflows/complete-cart.ts:687
+    pages_used:
+      - capabilities.md
+    confidence: high
+
+  - id: Q04
+    answer: >
+      Completing a cart is locked per cart for up to two minutes. A second overlapping
+      "complete" gets "Cart is already being completed by another request." If the cart is
+      already linked to an order, a later complete returns the existing order id instead of
+      creating a duplicate.
+    citations:
+      - packages/core/core-flows/src/cart/workflows/complete-cart.ts:69
+      - packages/core/core-flows/src/cart/workflows/complete-cart.ts:408
+      - packages/medusa/src/api/store/carts/[id]/complete/route.ts:26
+    pages_used:
+      - capabilities.md
+      - journeys/shopper-checkout.md
+    confidence: high
+
+  - id: Q05
+    answer: >
+      Stock for managed, non-backorder variants is checked when the shopper completes the
+      cart, not described at add-to-cart for a later sell-out. If inventory is short, completion
+      fails with "Some variant does not have the required inventory" and the order is not placed.
+      The knowledge base does not describe storefront-specific UI copy; only this API outcome.
+    citations:
+      - packages/core/core-flows/src/cart/steps/confirm-inventory.ts:92
+      - packages/modules/product/src/models/product-variant.ts:13
+    pages_used:
+      - capabilities.md
+      - journeys/shopper-checkout.md
+    confidence: medium
+
+  - id: Q06
+    answer: >
+      Checkout emits an order.placed signal with the order id, and SendGrid is an optional
+      notification provider in the repo. No subscriber that sends email on order.placed was
+      found in the mapped product code, so a default order confirmation email is not
+      documented as shipped out of the box—apps must wire a provider and listener.
+    citations:
+      - packages/core/core-flows/src/cart/workflows/complete-cart.ts:654
+      - packages/core/utils/src/core-flows/events.ts:140
+      - packages/modules/providers/notification-sendgrid/src/services/sendgrid.ts:24
+    pages_used:
+      - capabilities.md
+      - journeys/shopper-checkout.md
+      - open-questions.md
+    confidence: low
+
+  - id: Q07
+    answer: >
+      A merchant cannot cancel an order that is already completed; the system tells them to
+      use the return process instead. They also cannot cancel while any fulfillment is still
+      active—all fulfillments must be canceled first.
+    citations:
+      - packages/core/core-flows/src/order/workflows/cancel-order.ts:82
+      - packages/core/core-flows/src/order/workflows/cancel-order.ts:96
+    pages_used:
+      - capabilities.md
+      - journeys/fulfill-order.md
+    confidence: high
+
+  - id: Q08
+    answer: >
+      A claim is a merchant-recorded after-sale problem with types refund or replace (for
+      example missing or wrong item). An exchange is a separate order-change type: swapping
+      returned items for different ones. Returns are the shopper-driven path for sending items
+      back; claims are merchant-side problem records.
+    citations:
+      - packages/core/utils/src/order/status.ts:66
+      - packages/core/utils/src/order/order-change.ts:27
+    pages_used:
+      - domain-glossary.md
+      - capabilities.md
+    confidence: medium
+
+  - id: Q09
+    answer: >
+      Yes, shoppers can start a return through the Store returns API with the order id and
+      items. That route is unauthenticated in the mapped code; the order id is documented as
+      the access check, so login is not required by the platform API itself.
+    citations:
+      - packages/medusa/src/api/store/returns/route.ts:6
+      - packages/medusa/src/api/store/returns/route.ts:13
+    pages_used:
+      - journeys/shopper-return.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q10
+    answer: >
+      Merchants create promotions in draft, active, or inactive status. Types include standard
+      and buyget. Discounts can be a fixed amount or percentage on line items, shipping
+      methods, or the whole order. They can use unique codes or run automatically without a
+      code when is_automatic is set.
+    citations:
+      - packages/core/utils/src/promotion/index.ts:1
+      - packages/core/utils/src/promotion/index.ts:6
+      - packages/modules/promotion/src/models/promotion.ts:10
+    pages_used:
+      - capabilities.md
+    confidence: high
+
+  - id: Q11
+    answer: >
+      A campaign budget can track spend, usage, or amounts split by an attribute. When
+      calculation hits the campaign budget limit, the engine returns action campaignBudgetExceeded
+      and the promotion is not applied. A per-promotion limit can similarly trigger
+      promotionLimitExceeded.
+    citations:
+      - packages/core/utils/src/promotion/index.ts:39
+      - packages/core/utils/src/promotion/index.ts:51
+      - packages/core/utils/src/promotion/index.ts:52
+    pages_used:
+      - capabilities.md
+    confidence: medium
+
+  - id: Q12
+    answer: >
+      Both are price list types: default type is sale; the other is override. Sale-list prices
+      can leave the line with a compare-at amount from the original price. The full rule for
+      when override wins versus sale was not read in this knowledge base.
+    citations:
+      - packages/modules/pricing/src/models/price-list.ts:14
+      - packages/core/core-flows/src/cart/utils/prepare-line-item-data.ts:111
+    pages_used:
+      - capabilities.md
+      - data-model.md
+    confidence: medium
+
+  - id: Q13
+    answer: >
+      The repo ships a Stripe payment provider and related ids, including stripe, stripe-ideal,
+      stripe-bancontact, stripe-blik, stripe-giropay, stripe-oxxo, stripe-przelewy24, and
+      stripe-promptpay. Registration in the app is still required; Stripe is not mandatory for
+      every deployment.
+    citations:
+      - packages/modules/providers/payment-stripe/src/types/index.ts:63
+      - packages/medusa/src/modules/payment-stripe.ts
+    pages_used:
+      - capabilities.md
+      - integrations.md
+    confidence: high
+
+  - id: Q14
+    answer: >
+      This repository includes the Admin dashboard for merchants, not a shopper storefront.
+      Shoppers use a separate app that calls the Store API. There is no mobile app in this
+      repository.
+    citations:
+      - README.md
+    pages_used:
+      - OVERVIEW.md
+    confidence: high
+
+  - id: Q15
+    answer: >
+      PostgreSQL is required for a running Medusa app per the install guide. Redis is optional
+      for event bus, cache, distributed locks, and workflow engine modules. File storage and
+      email depend on which providers the operator registers (local disk, S3, SendGrid, etc.).
+    citations:
+      - README.md
+    pages_used:
+      - integrations.md
+      - data-model.md
+    confidence: high
+
+  - id: Q16
+    answer: >
+      A sales channel is where the catalog is sold (for example one website or POS). Carts and
+      orders store a sales_channel_id. A storefront is scoped by linking its publishable API
+      key to one or more sales channels, and store product lists filter to valid channels.
+    citations:
+      - packages/modules/sales-channel/src/models/sales-channel.ts:7
+      - packages/core/core-flows/src/api-key/steps/validate-sales-channel-exists.ts:39
+      - packages/medusa/src/api/store/products/middlewares.ts:77
+    pages_used:
+      - capabilities.md
+      - domain-glossary.md
+    confidence: high
+
+  - id: Q17
+    answer: >
+      Documented platform flags default off: translation (multi-language fields), index_engine,
+      caching (WIP), view_configurations (WIP Admin table views), and backend_hmr (dev reload).
+      Catalog multi-language uses translation. Search uses index_engine. Enterprise RBAC flags
+      were excluded from this map.
+    citations:
+      - packages/medusa/src/feature-flags/translation.ts
+      - packages/medusa/src/feature-flags/index-engine.ts
+      - packages/medusa/src/feature-flags/caching.ts
+      - packages/medusa/src/feature-flags/view-configurations.ts
+      - packages/medusa/src/feature-flags/backend-hmr.ts
+    pages_used:
+      - integrations.md
+      - capabilities.md
+    confidence: high
+
+  - id: Q18
+    answer: >
+      Adding the line fails with "Items ... do not have a price" when the variant has no unit
+      price for the cart context. Carts also require a region, and currency must match that
+      region's currency.
+    citations:
+      - packages/core/core-flows/src/cart/steps/validate-line-item-prices.ts:56
+      - packages/core/core-flows/src/cart/workflows/create-carts.ts:97
+    pages_used:
+      - capabilities.md
+      - journeys/shopper-checkout.md
+    confidence: high
+
+  - id: Q19
+    answer: >
+      The knowledge base does not describe what happens if the shopper edits the cart after
+      starting payment (for example changing lines or totals while a payment collection or
+      session exists). Missing: validation or resync rules between cart updates and payment
+      sessions.
+    citations: []
+    pages_used:
+      - open-questions.md
+      - capabilities.md
+    confidence: unknown
+
+  - id: Q20
+    answer: >
+      Dashboard staff are User records with unique email. The medusa CLI lists a user command
+      to create a user alongside start and migrate. Role-based admin invites and permissions
+      are Enterprise paths excluded from this map; invite expiry is not documented here.
+    citations:
+      - packages/modules/user/src/models/user.ts:13
+      - packages/cli/medusa-cli/src/create-cli.ts
+    pages_used:
+      - capabilities.md
+      - domain-glossary.md
+      - open-questions.md
+    confidence: low

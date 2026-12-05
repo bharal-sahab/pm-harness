@@ -22,8 +22,10 @@ jobs:
       - name: Validate skills (spec, links, vendored copies)
         run: python3 scripts/validate.py
 
-      - name: Check the example pm/ folder
-        run: python3 scripts/check_pm.py examples/medusa/pm --strict
+      - name: Check the example pm/ folders
+        run: |
+          python3 scripts/check_pm.py examples/medusa/pm --strict
+          python3 scripts/check_pm.py examples/bluesky/pm --strict
 
       - name: Smoke-test skill scripts on the example initiative
         env:
@@ -85,3 +87,25 @@ jobs:
         run: |
           python3 evals/run_golden.py grade evals/medusa/golden-questions.yaml \
             evals/results/medusa-run2/answers.yaml --repo /tmp/medusa
+
+  bluesky-citations:
+    name: Bluesky example cites real code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - run: pip install pyyaml
+
+      - name: Download Bluesky social-app at the commit the example was built from
+        run: |
+          set -euo pipefail
+          sha=$(sed -n 's/^source_commit: *//p' examples/bluesky/pm/product/_meta.yaml)
+          echo "social-app commit: $sha"
+          mkdir -p /tmp/bluesky
+          curl -sSfL "https://codeload.github.com/bluesky-social/social-app/tar.gz/$sha" \
+            | tar -xz -C /tmp/bluesky --strip-components=1
+
+      - name: Every citation in the example resolves
+        run: python3 scripts/check_pm.py examples/bluesky/pm --repo /tmp/bluesky --strict

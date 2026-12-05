@@ -1,0 +1,114 @@
+generated_by: product-map
+harness_version: "0.1.0"
+source_commit: 9747031e9b73e33d671f3db94dfc0e917bd7864c
+generated_at: 2026-11-16
+depth: standard
+exclude_paths:
+  - assets/illustrations
+  - assets/icons/ui
+  - assets/icons/brands
+  - assets/icons/community
+  - assets/app-icons
+  - assets/images
+  - assets/splash
+  - assets/logo.png
+  - assets/favicon.png
+  - assets/default-avatar.png
+  - assets/kawaii.png
+  - assets/kawaii_smol.png
+  - assets/icon-android-foreground.png
+  - assets/icon-android-monochrome.png
+  - assets/icon-android-notification.png
+  - bskyembed/assets
+  - src/view/icons/Logo.tsx
+  - src/view/icons/Logomark.tsx
+  - src/view/icons/LogomarkWithType.tsx
+  - src/view/icons/Logotype.tsx
+  - src/components/ShareDialog/icons.tsx
+  - modules/BlueskyClip/Images.xcassets/AppIcon.appiconset
+page_sources:
+  capabilities.md:
+    - src/screens
+    - src/features
+    - src/view/com/composer
+    - src/view/shell
+    - src/state
+    - src/ageAssurance
+    - src/lib/constants.ts
+    - lexicons
+  data-model.md:
+    - src/state/persisted
+    - src/lib/constants.ts
+    - lexicons
+    - src/view/com/composer
+    - src/state/messages
+  integrations.md:
+    - src/lib/constants.ts
+    - src/analytics/features
+    - app.config.js
+    - bskyweb
+    - bskylink
+    - bskyogcard
+    - docs/build.md
+  platforms.md:
+    - app.config.js
+    - eas.json
+    - package.json
+    - src/lib/hooks/useOTAUpdates.ts
+    - src/state/session
+    - src/state/persisted
+    - src/storage
+    - src/ageAssurance
+    - modules
+    - docs/release-model.md
+  how-it-is-built.md:
+    - AGENTS.md
+    - src
+    - lexicons
+    - bskyweb
+    - app.config.js
+  domain-glossary.md:
+    - src/lib/constants.ts
+    - lexicons
+    - src/state/queries/threadgate
+    - src/screens
+  OVERVIEW.md:
+    - README.md
+    - AGENTS.md
+    - src/routes.ts
+    - pm/product
+  journeys/create-account.md:
+    - src/screens/Signup
+    - src/screens/Login
+    - src/state/session
+    - src/ageAssurance
+  journeys/publish-post.md:
+    - src/view/com/composer
+    - src/lib/constants.ts
+    - src/state/queries/threadgate
+  journeys/home-feed.md:
+    - src/features/followingV2
+    - src/view/screens/Home.tsx
+    - src/lib/constants.ts
+    - src/Navigation.tsx
+  journeys/send-message.md:
+    - src/screens/Messages
+    - src/state/messages
+    - src/lib/constants.ts
+  open-questions.md:
+    - src/view/com/composer
+    - src/lib/hooks/useOTAUpdates.ts
+    - src/ageAssurance
+    - src/state/messages
+    - src/view/shell
+not_covered:
+  - lexicons/tools/ozone (moderation console contract, no consumer screen mapped)
+  - src/screens/E2E and Storybook
+  - dev-env package
+  - generated ios/ and android/ projects (not in the tree; Expo prebuild)
+  - field-level lexicon schemas
+  - bskylink database and Safelink credentials
+  - licensed artwork and trademark files listed in exclude_paths
+  - live "go live" publishing flow beyond the viewer rules
+  - onboarding steps after the handoff from createAccount
+  - search ranking and empty states

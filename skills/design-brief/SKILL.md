@@ -62,6 +62,13 @@ a deep link, email, notification, or second screen needs the same handling.
 
 ### 4. Screens affected
 
+When `pm/config.yaml` `platforms` includes `mobile`, fill the **Surfaces checklist** in
+[templates/design.md](templates/design.md) from `pm/product/platforms.md` (**Surfaces**,
+**Platform differences**, **Native code and extensions**, **Device and OS support**). Cover
+phone and tablet sizes, platform conventions (for example Android system back), and
+extensions such as widgets, share sheets, notification service extensions, and App Clips.
+Mark surfaces that can change only in a store build.
+
 For each screen or surface (including email, push notifications, admin views, and
 customer-support tools): what exists today (cited), what changes, and whether it is a new
 screen, a changed screen, or unchanged but affected (for example, it shows data the change touches).

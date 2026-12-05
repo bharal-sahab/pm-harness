@@ -1,0 +1,161 @@
+verdicts:
+  - id: Q01
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: No order and cart-with-error are clear but release of stock reservations and promotions is absent.
+  - id: Q02
+    key_points_covered: [false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Discusses unsigned access but not guest checkout as default or email-based guest customer creation.
+  - id: Q03
+    key_points_covered: [true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Single session at checkout is stated; replacing a session does not delete older ones.
+  - id: Q04
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Cart lock and idempotent completion prevent a second order.
+  - id: Q05
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Only completion inventory errors are described, not add-to-cart checks, reservation, or non-payment errors.
+  - id: Q06
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: order.placed fires and merchants must configure provider plus listener for email.
+  - id: Q07
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Completed orders and uncleared fulfillments block cancel; shipped fulfillments not called out.
+  - id: Q08
+    key_points_covered: [false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Mixes in returns and leaves exchanges unmapped beyond type names without in-and-out swap detail.
+  - id: Q09
+    key_points_covered: [true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Store API returns exist but login requirement and order-id-as-secret are left open.
+  - id: Q10
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Full promotion types, discount modes, and apply targets are covered.
+  - id: Q11
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Budget caps on spend and uses including per-customer attributes and rejection when over limit.
+  - id: Q12
+    key_points_covered: [false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Defines list types without the sale-only-if-cheaper and override-always rules.
+  - id: Q13
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Stripe and local Stripe methods including iDEAL are listed.
+  - id: Q14
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: No in-repo storefront or app; points to external Next.js starter and Store API for clients.
+  - id: Q15
+    key_points_covered: [true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: PostgreSQL required but Redis framed optional, not production-recommended.
+  - id: Q16
+    key_points_covered: [false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes channel on cart and product filter, not stock scoping or publishable-key linkage.
+  - id: Q17
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Named flags for translation, index engine, and view configurations default off.
+  - id: Q18
+    key_points_covered: [true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Missing regional price blocks add with an explicit no-price error.
+  - id: Q19
+    key_points_covered: [false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Admits the mapped KB lacks the post-payment cart-change behavior expected in the rubric.
+  - id: Q20
+    key_points_covered: [true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Admin invites path is mentioned but default 24-hour expiry is not stated.

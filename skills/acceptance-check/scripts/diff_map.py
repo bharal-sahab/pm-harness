@@ -30,8 +30,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_pm import as_list, load_yaml, split_frontmatter  # noqa: E402
 
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+STORE_RELEASE = re.compile(
+    r"(^|/)(ios|android|modules|plugins)(/|$)|"
+    r"(^|/)app\.config\.\w+$|(^|/)app\.json$|(^|/)eas\.json$|"
+    r"Info\.plist$|AndroidManifest\.xml$"
+)
 KINDS = [
-    ("test", re.compile(r"(^|/)(__tests__|tests?|spec|integration-tests)/|\.(spec|test)\.\w+$|_test\.\w+$")),
+    ("test", re.compile(
+        r"(^|/)(__tests__|tests?|spec|integration-tests|__e2e__|e2e|\.maestro)(/|$)|"
+        r"\.(spec|test|e2e)\.\w+$|_test\.\w+$"
+    )),
     ("migration", re.compile(r"(^|/)migrations?/|\.sql$")),
     ("docs", re.compile(r"\.(md|mdx)$")),
     ("config", re.compile(r"(^|/)(feature-flags|config)/|\.(ya?ml|json|toml|env)$")),
@@ -104,6 +112,13 @@ def load_stories(folder: Path) -> dict[str, list[str]]:
     return stories
 
 
+def is_mobile(folder: Path) -> bool:
+    """True when pm/config.yaml (two levels above the initiative folder) lists mobile."""
+    cfg = folder.resolve().parent.parent / "config.yaml"
+    config = (load_yaml(cfg.read_text()) if cfg.exists() else None) or {}
+    return "mobile" in [str(p).lower() for p in as_list(config.get("platforms"))]
+
+
 def analyze(folder: Path, files: dict[str, dict]) -> dict:
     stories = load_stories(folder)
     touched_by_story = {sid: [] for sid in stories}
@@ -129,12 +144,15 @@ def analyze(folder: Path, files: dict[str, dict]) -> dict:
             "possible_breaking": kind in ("api", "types") and bool(removed_api),
             "removed_lines": removed_api[:8] if kind in ("api", "types") else [],
         })
+    store_release = ([r["path"] for r in rows if STORE_RELEASE.search(r["path"])]
+                     if is_mobile(folder) else [])
     return {
         "files": rows,
         "unmatched_files": [r["path"] for r in rows if not r["stories"] and r["kind"] not in ("test", "docs")],
         "stories_not_touched": [s for s, paths in touched_by_story.items() if not paths],
         "tests_changed": [r["path"] for r in rows if r["kind"] == "test"],
         "possible_breaking": [r["path"] for r in rows if r["possible_breaking"]],
+        "store_release_needed": store_release,
     }
 
 
@@ -150,6 +168,7 @@ def render(r: dict) -> str:
     section("Changed files no story mentions", r["unmatched_files"])
     section("Stories whose code_refs were not touched", r["stories_not_touched"], lambda s: f"- {s}")
     section("Tests added or changed", r["tests_changed"])
+    section("Needs store release (not OTA-only)", r.get("store_release_needed", []))
     out.extend(["", "## API and type lines changed or removed (check consumers)", ""])
     flagged = [f for f in r["files"] if f["removed_lines"]]
     out.extend([f"- `{f['path']}`: " + "; ".join(f"`{l}`" for l in f["removed_lines"]) for f in flagged]
