@@ -164,11 +164,15 @@ get oriented on a new product.
 
 ## Limits
 
-- This is version 0.1. The skills were developed and tested on one pilot (Medusa, a web
-  and API platform). Mobile apps and other stacks need more pilots.
+- The skills have been tested on two pilots: Medusa (a web and API platform) and Bluesky
+  (an Expo / React Native app for iOS, Android, and web). On Bluesky the map now covers
+  every mobile topic, but often without the specific rules a PM gets asked about. The
+  [case study](case-studies/bluesky-mobile/) lists the next steps. Native iOS or Android
+  apps and other stacks have not been tried.
 - Cross-agent runs have a script but no published results yet.
-- Quality depends on the agent and model. The checker catches broken citations and links,
-  not wrong conclusions. Read the open questions, and spot-check claims you will act on.
+- Quality depends on the agent and model. The same skills scored much lower with a Grok-built
+  map than with a Claude-built one, on both pilots. The checker catches broken citations and
+  links, not wrong conclusions. Read the open questions, and spot-check claims you will act on.
 - Medusa's Enterprise-licensed code (role-based access and single sign-on) was excluded
   from the example on purpose.
 

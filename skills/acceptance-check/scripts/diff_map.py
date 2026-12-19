@@ -145,7 +145,7 @@ def analyze(folder: Path, files: dict[str, dict]) -> dict:
             "removed_lines": removed_api[:8] if kind in ("api", "types") else [],
         })
     store_release = ([r["path"] for r in rows if STORE_RELEASE.search(r["path"])]
-                     if is_mobile(folder) else [])
+                     if is_mobile(folder) else None)
     return {
         "files": rows,
         "unmatched_files": [r["path"] for r in rows if not r["stories"] and r["kind"] not in ("test", "docs")],
@@ -168,7 +168,8 @@ def render(r: dict) -> str:
     section("Changed files no story mentions", r["unmatched_files"])
     section("Stories whose code_refs were not touched", r["stories_not_touched"], lambda s: f"- {s}")
     section("Tests added or changed", r["tests_changed"])
-    section("Needs store release (not OTA-only)", r.get("store_release_needed", []))
+    if r.get("store_release_needed") is not None:
+        section("Needs store release (not OTA-only)", r["store_release_needed"])
     out.extend(["", "## API and type lines changed or removed (check consumers)", ""])
     flagged = [f for f in r["files"] if f["removed_lines"]]
     out.extend([f"- `{f['path']}`: " + "; ".join(f"`{l}`" for l in f["removed_lines"]) for f in flagged]
