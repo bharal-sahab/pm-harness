@@ -28,6 +28,7 @@ IGNORE_DIRS = {
     ".venv", "venv", "target", "coverage", ".turbo", ".cache", ".yarn", ".gradle", "DerivedData",
     ".idea", ".vscode", "out", ".expo", ".svelte-kit", "tmp", ".pilots",
 }
+SKILL_INSTALL_PARENTS = {".agents", ".claude", ".cursor"}
 LANG_BY_EXT = {
     ".ts": "TypeScript", ".tsx": "TypeScript (React)", ".js": "JavaScript", ".jsx": "JavaScript (React)",
     ".mjs": "JavaScript", ".cjs": "JavaScript", ".py": "Python", ".rb": "Ruby", ".go": "Go",
@@ -86,6 +87,20 @@ FLAG_CONTENT_SCAN = re.compile(
     re.I,
 )
 FLAG_SCAN_EXTS = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte"}
+NATIVE_FLAG_EXTS = {".swift", ".kt", ".kts", ".java", ".m", ".mm"}
+NATIVE_FLAG_NAME = re.compile(
+    r"(?:Experiment(?!al)|ABTest|A_BTest|FeatureFlags?|RemoteConfig)",
+    re.I,
+)
+NATIVE_FLAG_CONTENT = re.compile(
+    r"\b(?:class|struct|enum|object|protocol|interface|actor|typealias)\s+\w*"
+    r"(?:Experiment(?!al)|ABTest|FeatureFlags?|RemoteConfig)\w*"
+    r"|\b\w*(?:Experiment(?!al)|ABTest)\w*"
+    r"|\bFeatureFlags?\b"
+    r"|RemoteConfig|remoteConfig|FirebaseRemoteConfig",
+)
+NATIVE_LAYER_DIRS = {"ui", "util", "utils", "di", "base", "extensions"}
+NATIVE_SOURCE_EXTS = {".kt", ".java", ".swift", ".m", ".mm"}
 PLATFORM_SUFFIXES = (".ios.", ".android.", ".native.", ".web.")
 MOBILE_CONFIG_NAMES = (
     "app.config.js", "app.config.ts", "app.config.mjs", "app.config.cjs", "app.json", "app.config.json",
@@ -155,10 +170,158 @@ def walk(repo: Path, excludes: list[str]):
             if p.is_dir():
                 if p.name in IGNORE_DIRS or p.is_symlink():
                     continue
+                if p.name == "skills" and p.parent.name in SKILL_INSTALL_PARENTS:
+                    continue
                 stack.append(p)
                 yield p, rel, True
             else:
                 yield p, rel, False
+
+
+def _native_skip(rel: str) -> bool:
+    parts = Path(rel).parts
+    if any(part in IGNORE_DIRS or part == "Pods" for part in parts):
+        return True
+    if any(part == "skills" and i and parts[i - 1] in SKILL_INSTALL_PARENTS for i, part in enumerate(parts)):
+        return True
+    for part in parts:
+        low = part.lower()
+        if low in {"test", "tests", "androidtest", "unittest", "unittests"}:
+            return True
+        if low.endswith("tests") or low.endswith("uitests"):
+            return True
+    return False
+
+
+def _iter_native(repo: Path, pattern: str):
+    for path in sorted(repo.glob(pattern)):
+        rel = path.relative_to(repo).as_posix()
+        if _native_skip(rel):
+            continue
+        yield path, rel
+
+
+def _read_text(path: Path) -> str:
+    try:
+        return path.read_text(errors="ignore")
+    except OSError:
+        return ""
+
+
+def _gradle_block_names(text: str, header: str) -> list[tuple[str, int]]:
+    lines = text.splitlines()
+    found: list[tuple[str, int]] = []
+    i = 0
+    while i < len(lines):
+        if re.search(rf"\b{re.escape(header)}\b", lines[i]):
+            depth = lines[i].count("{") - lines[i].count("}")
+            i += 1
+            while i < len(lines) and depth <= 0:
+                depth += lines[i].count("{") - lines[i].count("}")
+                i += 1
+            while i < len(lines) and depth > 0:
+                line = lines[i]
+                if depth == 1:
+                    m = re.search(r"""(?:create|maybeCreate|register)\s*\(\s*['"]([^'"]+)['"]""", line)
+                    if m:
+                        found.append((m.group(1), i + 1))
+                    else:
+                        m = re.match(r"\s*([A-Za-z_][\w]*)\s*\{", line)
+                        if m:
+                            found.append((m.group(1), i + 1))
+                depth += line.count("{") - line.count("}")
+                i += 1
+            continue
+        i += 1
+    return found
+
+
+def _append_plist_signals(rows: list[str], rel: str, text: str, plist_name: str) -> None:
+    in_schemes = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if re.search(r"NS\w+UsageDescription", line):
+            m = re.search(r"(NS\w+UsageDescription)", line)
+            if m:
+                _append_capped(rows, f"- iOS permission {m.group(1)} {_ref(rel, i)}")
+        if "CFBundleURLSchemes" in line:
+            in_schemes = True
+            continue
+        if in_schemes:
+            if "</array>" in line:
+                in_schemes = False
+                continue
+            m = re.search(r"<string>([^<]+)</string>", line)
+            if m:
+                _append_capped(rows, f"- URL scheme (plist) {m.group(1)} {_ref(rel, i)}")
+
+
+def _append_manifest_signals(rows: list[str], rel: str, text: str) -> None:
+    for i, line in enumerate(text.splitlines(), 1):
+        if "android.permission." in line:
+            _append_capped(rows, f"- Android permission {_ref(rel, i)}: {line.strip()[:100]}")
+        if "android.intent.action.VIEW" in line or "<data " in line and "scheme" in line.lower():
+            _append_capped(rows, f"- deep link / intent filter {_ref(rel, i)}: {line.strip()[:100]}")
+
+
+def _append_native_mobile_signals(repo: Path, rows: list[str]) -> None:
+    seen_deploy: dict[str, tuple[str, int]] = {}
+    for path, rel in _iter_native(repo, "**/project.pbxproj"):
+        text = _read_text(path)
+        for i, line in enumerate(text.splitlines(), 1):
+            m = re.search(r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*([0-9.]+)", line)
+            if m and m.group(1) not in seen_deploy:
+                seen_deploy[m.group(1)] = (rel, i)
+    for value, (rel, line) in sorted(seen_deploy.items()):
+        _append_capped(rows, f"- iOS deployment target {value} {_ref(rel, line)}")
+
+    for path, rel in list(_iter_native(repo, "**/build.gradle")) + list(_iter_native(repo, "**/build.gradle.kts")):
+        text = _read_text(path)
+        for i, line in enumerate(text.splitlines(), 1):
+            if re.search(r"\bminSdk(?:Version)?\b", line):
+                _append_capped(rows, f"- Android minSdk {_ref(rel, i)}: {line.strip()[:100]}")
+            if re.search(r"\btargetSdk(?:Version)?\b", line):
+                _append_capped(rows, f"- Android targetSdk {_ref(rel, i)}: {line.strip()[:100]}")
+        for name, line in _gradle_block_names(text, "productFlavors"):
+            _append_capped(rows, f"- Android product flavor {name} {_ref(rel, line)}")
+        for name, line in _gradle_block_names(text, "buildTypes"):
+            _append_capped(rows, f"- Android build type {name} {_ref(rel, line)}")
+
+    for path, rel in _iter_native(repo, "**/*.entitlements"):
+        text = _read_text(path)
+        for i, line in enumerate(text.splitlines(), 1):
+            low = line.lower()
+            if "aps-environment" in low:
+                _append_capped(rows, f"- push entitlement {_ref(rel, i)}")
+            if "associated-domains" in low:
+                _append_capped(rows, f"- associated domains {_ref(rel, i)}")
+            if "application-groups" in low:
+                _append_capped(rows, f"- app groups {_ref(rel, i)}")
+            if "in-app-payments" in low or "merchant." in low:
+                _append_capped(rows, f"- payments entitlement {_ref(rel, i)}")
+
+    for path, rel in _iter_native(repo, "**/fastlane/Fastfile"):
+        text = _read_text(path)
+        for i, line in enumerate(text.splitlines(), 1):
+            m = re.search(r"\blane\s+:([A-Za-z0-9_]+)", line)
+            if m:
+                _append_capped(rows, f"- Fastlane lane {m.group(1)} {_ref(rel, i)}")
+
+    for path, rel in _iter_native(repo, "**/ci_scripts"):
+        if path.is_dir():
+            _append_capped(rows, f"- Xcode Cloud scripts `{rel}/`")
+
+    for path, rel in _iter_native(repo, "**/PrivacyInfo.xcprivacy"):
+        _append_capped(rows, f"- privacy manifest {_ref(rel, 1)}")
+
+    for path, rel in _iter_native(repo, "**/*Info.plist"):
+        if path.name == "Info.plist" and rel.startswith("ios/"):
+            continue
+        _append_plist_signals(rows, rel, _read_text(path), path.name)
+
+    for path, rel in _iter_native(repo, "**/AndroidManifest.xml"):
+        if rel.startswith("android/"):
+            continue
+        _append_manifest_signals(rows, rel, _read_text(path))
 
 
 def extract_mobile_app_signals(repo: Path) -> list[str]:
@@ -265,6 +428,8 @@ def extract_mobile_app_signals(repo: Path) -> list[str]:
     for path in sorted(repo.glob("ios/**/*"))[:200]:
         if path.is_dir() and "extension" in path.name.lower():
             _append_capped(rows, f"- iOS extension `{path.relative_to(repo).as_posix()}/`")
+
+    _append_native_mobile_signals(repo, rows)
     return rows
 
 
@@ -274,6 +439,130 @@ def git_commit(repo: Path) -> str | None:
         return out.stdout.strip() or None if out.returncode == 0 else None
     except Exception:  # noqa: BLE001
         return None
+
+
+def _is_excluded(rel: str, excludes: list[str]) -> bool:
+    return any(rel == e or rel.startswith(e + "/") for e in excludes)
+
+
+def _android_package_roots(src: Path) -> list[Path]:
+    roots: list[Path] = []
+
+    def visit(d: Path) -> None:
+        try:
+            kids = sorted(p for p in d.iterdir() if p.is_dir() and p.name not in IGNORE_DIRS)
+            files = [p for p in d.iterdir() if p.is_file() and p.suffix.lower() in {".kt", ".java"}]
+        except OSError:
+            return
+        if len(kids) == 1 and not files:
+            visit(kids[0])
+            return
+        if len(kids) > 1 and not files:
+            for kid in kids:
+                visit(kid)
+            return
+        roots.append(d)
+
+    if src.is_dir():
+        visit(src)
+    return roots
+
+
+def native_feature_dirs(repo: Path, excludes: list[str]) -> list[str]:
+    found: list[str] = []
+
+    def add_children(folder: Path) -> None:
+        try:
+            children = sorted(p for p in folder.iterdir() if p.is_dir())
+        except OSError:
+            return
+        for child in children:
+            if child.name.lower() in NATIVE_LAYER_DIRS or child.name in IGNORE_DIRS:
+                continue
+            rel = child.relative_to(repo).as_posix()
+            if _native_skip(rel) or _is_excluded(rel, excludes):
+                continue
+            found.append(rel)
+
+    for gradle_name in ("build.gradle", "build.gradle.kts"):
+        for path, rel in _iter_native(repo, f"**/{gradle_name}"):
+            if _is_excluded(rel, excludes):
+                continue
+            text = _read_text(path)
+            if "com.android.application" not in text:
+                continue
+            module = path.parent
+            for src_name in ("java", "kotlin"):
+                src = module / "src" / "main" / src_name
+                for root in _android_package_roots(src):
+                    add_children(root)
+
+    for path, rel in _iter_native(repo, "**/Package.swift"):
+        if _is_excluded(rel, excludes):
+            continue
+        sources = path.parent / "Sources"
+        if not sources.is_dir():
+            continue
+        try:
+            packages = sorted(p for p in sources.iterdir() if p.is_dir())
+        except OSError:
+            continue
+        for pkg in packages:
+            add_children(pkg)
+
+    for path, rel in _iter_native(repo, "**/*.xcodeproj"):
+        if _is_excluded(rel, excludes):
+            continue
+        app_dir = path.parent / path.stem
+        if not app_dir.is_dir():
+            continue
+        code_dirs = [app_dir]
+        code = app_dir / "Code"
+        if code.is_dir():
+            code_dirs.append(code)
+        flat = False
+        for folder in code_dirs:
+            try:
+                files = [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in NATIVE_SOURCE_EXTS]
+                dirs = [p for p in folder.iterdir() if p.is_dir()]
+            except OSError:
+                continue
+            if len(files) >= 8 and len(files) > len(dirs):
+                flat = True
+                break
+        if flat:
+            add_children(app_dir)
+    return found
+
+
+def native_workspace_packages(repo: Path, excludes: list[str]) -> list[dict]:
+    packages: list[dict] = []
+    for path, rel in _iter_native(repo, "**/Package.swift"):
+        if _is_excluded(rel, excludes):
+            continue
+        text = _read_text(path)
+        m = re.search(r'name:\s*"([^"]+)"', text)
+        packages.append({
+            "path": str(Path(rel).parent) if Path(rel).parent.as_posix() != "." else ".",
+            "name": m.group(1) if m else path.parent.name,
+            "description": "",
+        })
+    for settings_name in ("settings.gradle", "settings.gradle.kts"):
+        for path, rel in _iter_native(repo, f"**/{settings_name}"):
+            if _is_excluded(rel, excludes):
+                continue
+            text = _read_text(path)
+            base = path.parent
+            for m in re.finditer(r"""include\s*\(?\s*((?:['"][^'"]+['"]\s*,?\s*)+)\)?""", text):
+                for raw in re.findall(r"""['"]([^'"]+)['"]""", m.group(1)):
+                    mod = raw.lstrip(":").replace(":", "/")
+                    mod_path = (base / mod).relative_to(repo).as_posix() if (base / mod).exists() else mod
+                    packages.append({
+                        "path": mod_path,
+                        "name": raw.lstrip(":"),
+                        "description": "",
+                    })
+    return packages
 
 
 def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
@@ -303,12 +592,17 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
         for suffix in PLATFORM_SUFFIXES:
             if suffix in rel:
                 platform_suffix_counts[suffix] += 1
-        if path.suffix.lower() in FLAG_SCAN_EXTS and len(flags) < 200:
+        suffix = path.suffix.lower()
+        if (suffix in FLAG_SCAN_EXTS or suffix in NATIVE_FLAG_EXTS) and len(flags) < 200:
             try:
                 snippet = path.read_text(errors="ignore")[:12000]
             except OSError:
                 snippet = ""
-            if FLAG_CONTENT_SCAN.search(snippet):
+            if suffix in FLAG_SCAN_EXTS and FLAG_CONTENT_SCAN.search(snippet):
+                flags.append(rel)
+            elif suffix in NATIVE_FLAG_EXTS and (
+                FLAG_CONTENT_SCAN.search(snippet) or NATIVE_FLAG_CONTENT.search(snippet)
+            ):
                 flags.append(rel)
         if LICENSE_NOTICE_NAMES.match(name) and path not in licenses:
             licenses.append(path)
@@ -321,6 +615,8 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
         if low in ("readme.md", "agents.md", "claude.md", "contributing.md", "architecture.md") or "/adr/" in rel.lower():
             docs.append(rel)
         if ("feature-flag" in low or "featureflag" in low or "feature_flag" in low) and len(flags) < 200:
+            flags.append(rel)
+        if path.suffix.lower() in NATIVE_FLAG_EXTS and NATIVE_FLAG_NAME.search(path.stem) and len(flags) < 200:
             flags.append(rel)
         if low.startswith(".env") and ("example" in low or "template" in low or "sample" in low):
             env_examples.append(path)
@@ -378,6 +674,11 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
             frameworks.setdefault("iOS / Swift", []).append(rel)
             platforms.add("mobile")
 
+    if mobile_markers:
+        packages.extend(native_workspace_packages(repo, excludes))
+        for rel in native_feature_dirs(repo, excludes):
+            signal_dirs[rel] += 1
+
     if len(packages) >= 8:
         platforms.add("platform")
 
@@ -416,7 +717,7 @@ def survey(repo: Path, excludes: list[str], commit: str | None) -> dict:
 
     return {
         "repo": str(repo),
-        "commit": commit or git_commit(repo) or "unknown",
+        "commit": commit or git_commit(repo) or "none",
         "files": files,
         "dirs": dirs,
         "languages": langs.most_common(12),

@@ -103,8 +103,8 @@ for the whole app (not per capability). Read app manifests and native wiring, th
 findings for `platforms.md` using [references/platform-signals.md](references/platform-signals.md):
 
 - Config: `app.config.*`, `app.json`, `eas.json`, `pubspec.yaml`, `Info.plist`,
-  `AndroidManifest.xml`, Gradle files under `android/`.
-- Native modules and extensions: `ios/`, `android/`, `modules/`, `plugins/`, and similar folders.
+  `AndroidManifest.xml`, Gradle files (`build.gradle`, `build.gradle.kts`).
+- Native modules and extensions: Xcode and Gradle app trees, `ios/`, `android/`, `modules/`, `plugins/`, and similar folders.
 - Platform-specific code: files or folders suffixed with `.ios`, `.android`, `.web`, or `.native`.
 
 For a native iOS or Android app (Swift/Xcode or Kotlin/Gradle), also follow the native

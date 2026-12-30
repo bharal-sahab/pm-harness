@@ -29,7 +29,7 @@ in code, write `Not found in code.` on that page and log it in `open-questions.m
 
 | Section | What a PM needs | Expo / React Native | Flutter | Native iOS / Android |
 |---------|-----------------|---------------------|---------|----------------------|
-| **Surfaces** | Which apps and shells ship (iOS, Android, web wrapper, desktop). | `app.json`, `app.config.*`, `package.json` scripts, `app/` or `src/screens` | `lib/`, `pubspec.yaml` `flutter:` targets | Separate targets or schemes in Xcode / `android/app` |
+| **Surfaces** | Which apps and shells ship (iOS, Android, web wrapper, desktop). | `app.json`, `app.config.*`, `package.json` scripts, `app/` or `src/screens` | `lib/`, `pubspec.yaml` `flutter:` targets | Separate targets or schemes in Xcode / the Gradle app module |
 | **Platform differences** | Same feature, different behavior or UI per OS. | `*.ios.tsx`, `*.android.tsx`, `Platform.OS`, `react-native` platform folders | `dart:io` `Platform`, `Theme.of(context).platform`, per-platform folders | `#if os(iOS)`, product flavors, `res/values-*` |
 | **Releases and updates** | Store builds, OTA, channels, who can ship. | `eas.json`, `.github/workflows`, `expo-updates` config in `app.config.*` | Fastlane, Codemagic, `shorebird.yaml`, CI under `.github/` | Xcode archive settings, Play Console tracks, Fastlane `Fastfile` |
 | **Versions in the wild** | Min version, force update, version checks. | `expo-updates`, `version` / `runtimeVersion` in config, in-app update modals | `pubspec.yaml` version, package_info, update dialogs in `lib/` | `Info.plist` `CFBundleShortVersionString`, Android `versionCode`, remote config |
@@ -39,7 +39,7 @@ in code, write `Not found in code.` on that page and log it in `open-questions.m
 | **App lifecycle and offline** | Background, offline UX, reconnect. | `AppState`, NetInfo, offline caches in stores, splash in `app/_layout` | `WidgetsBindingObserver`, `connectivity_plus`, local repos | `SceneDelegate` / lifecycle callbacks, Room/Core Data sync flags |
 | **Data on the device** | What stays on the phone between sessions. | AsyncStorage, MMKV, SQLite, SecureStore, file dirs in `expo-file-system` | `shared_preferences`, Hive, `sqflite`, `flutter_secure_storage` | Keychain, UserDefaults, SharedPreferences, on-device DB paths |
 | **Native code and extensions** | Custom native code, widgets, share sheets. | `modules/`, config plugins, `ios/` and `android/` after prebuild | `android/`, `ios/`, federated plugins under `packages/` | Swift/Kotlin modules, app extensions, Gradle library modules |
-| **Device and OS support** | Minimum OS, tablets, excluded devices. | `expo.ios.deploymentTarget`, `expo.android.minSdkVersion`, `supportsTablet` | `ios/Podfile` platform line, `android/app/build.gradle` `minSdk` | Deployment target in Xcode, `minSdkVersion` / `targetSdkVersion` |
+| **Device and OS support** | Minimum OS, tablets, excluded devices. | `expo.ios.deploymentTarget`, `expo.android.minSdkVersion`, `supportsTablet` | `ios/Podfile` platform line, `android/app/build.gradle` `minSdk` | Deployment target in Xcode, `minSdk` / `minSdkVersion` / `targetSdk` / `targetSdkVersion` |
 | **Store and regional rules** | Store copy limits, IAP regions, geo flags. | Store config docs, `expo-in-app-purchases`, feature flags by country | Store listing in metadata, `intl` / locale gates in code | App Store Connect notes, Play billing country lists, remote flags |
 
 ## Native iOS and Android (Swift/Xcode and Kotlin/Gradle)
