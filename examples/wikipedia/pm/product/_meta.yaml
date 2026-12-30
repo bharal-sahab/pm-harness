@@ -1,0 +1,95 @@
+generated_by: product-map
+harness_version: "0.3.0"
+source_commits:
+  ios: d66122b86613ad694b1f0677ce4885c323b5efef
+  android: 605cf785dcf36a1f429582e40fc72d99e2f35376
+generated_at: 2026-12-30
+depth: standard
+exclude_paths: []
+page_sources:
+  capabilities.md:
+    - wikipedia-ios/Wikipedia/Code
+    - wikipedia-ios/WMFData
+    - wikipedia-ios/WMFComponents
+    - wikipedia-ios/WMF Framework
+    - wikipedia-ios/Widgets
+    - wikipedia-ios/docs
+    - apps-android-wikipedia/app/src/main
+    - apps-android-wikipedia/app/src/extra
+    - apps-android-wikipedia/app/src/fdroid
+  data-model.md:
+    - wikipedia-ios/WMFData/Sources/WMFData/Resources
+    - wikipedia-ios/WMF Framework
+    - wikipedia-ios/Wikipedia/Code
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/database
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/readinglist
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/history
+  integrations.md:
+    - wikipedia-ios/Wikipedia
+    - wikipedia-ios/WMF Framework
+    - wikipedia-ios/WMFData
+    - apps-android-wikipedia/app/src/main
+    - apps-android-wikipedia/app/src/extra
+    - apps-android-wikipedia/app/src/fdroid
+    - apps-android-wikipedia/app/build.gradle
+  platforms.md:
+    - wikipedia-ios/Wikipedia/Wikipedia-Info.plist
+    - wikipedia-ios/Wikipedia/Wikipedia.entitlements
+    - wikipedia-ios/Wikipedia.xcodeproj
+    - wikipedia-ios/docs
+    - wikipedia-ios/fastlane
+    - apps-android-wikipedia/app/src/main/AndroidManifest.xml
+    - apps-android-wikipedia/app/build.gradle
+    - apps-android-wikipedia/fastlane
+    - apps-android-wikipedia/AGENTS.md
+  how-it-is-built.md:
+    - wikipedia-ios/AGENTS.md
+    - wikipedia-ios/Wikipedia
+    - wikipedia-ios/WMFData
+    - wikipedia-ios/WMFComponents
+    - apps-android-wikipedia/AGENTS.md
+    - apps-android-wikipedia/app
+    - apps-android-wikipedia/settings.gradle.kts
+  domain-glossary.md:
+    - wikipedia-ios/Wikipedia/Code
+    - wikipedia-ios/WMFData
+    - apps-android-wikipedia/app/src/main
+  OVERVIEW.md:
+    - wikipedia-ios/README.md
+    - apps-android-wikipedia/README.md
+    - wikipedia-ios/Wikipedia/Code
+    - apps-android-wikipedia/app/src/main
+  journeys/find-and-read-article.md:
+    - wikipedia-ios/Wikipedia/Code
+    - wikipedia-ios/WMFData
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/navtab
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/search
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/page
+  journeys/save-and-sync-reading-list.md:
+    - wikipedia-ios/Wikipedia/Code
+    - wikipedia-ios/WMF Framework
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/readinglist
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/savedpages
+  journeys/edit-an-article.md:
+    - wikipedia-ios/Wikipedia/Code
+    - wikipedia-ios/WMFData
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/edit
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/page
+  journeys/log-in-or-create-account.md:
+    - wikipedia-ios/Wikipedia/Code
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/login
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/createaccount
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/auth
+  journeys/donate.md:
+    - wikipedia-ios/Wikipedia/Code
+    - wikipedia-ios/Wikipedia/Wikipedia.entitlements
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/donate
+    - apps-android-wikipedia/app/src/extra
+    - apps-android-wikipedia/app/src/fdroid
+not_covered:
+  - UI tests, generated localizations, baseline profiles, Wikipedia Stickers
+  - Test Kitchen internals except app call sites
+  - Comic beyond noting it is developer-settings only on iOS
+  - Full recommendation ranking for Discover
+  - Full offline article-open path
+  - iOS store listing copy (no fastlane/metadata in checkout)

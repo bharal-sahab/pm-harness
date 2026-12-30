@@ -4,7 +4,7 @@ description: Writes a design brief in pm/initiatives/<slug>/design.md that gives
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Design Brief

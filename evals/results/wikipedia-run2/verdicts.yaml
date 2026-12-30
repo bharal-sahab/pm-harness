@@ -1,0 +1,161 @@
+verdicts:
+  - id: Q01
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Declares unknown with no citations and omits all expected permission-timing behavior.
+  - id: Q02
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Mentions the service extension enriching text but not placeholder payloads, unread fetch, or tap destination.
+  - id: Q03
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers universal links and both URL schemes but explicitly does not state what wikipedia://saved opens.
+  - id: Q04
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: States keychain and cookie clearing but not reading-list sync behavior or that saved articles remain.
+  - id: Q05
+    key_points_covered: [false, true, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes CI date versioning and internal versus external Fastlane beta lanes but not Release-scheme TestFlight upload.
+  - id: Q06
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes generic server JSON feature flags but not the feed endpoint, wiki limits, or 50/50 enrollment.
+  - id: Q07
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Explains side-by-side package flavors and F-Droid omissions but not per-flavor distribution channel reporting.
+  - id: Q08
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Documents Places-triggered location only; notification and storage prompt triggers are missing.
+  - id: Q09
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Unknown confidence and partial FCM-or-poll delivery only; channels, tap routes, and polling interval omitted.
+  - id: Q10
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: States verified wiki App Links but not browser-only subdomains or shared reading-list import previews.
+  - id: Q11
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers main-branch alpha GitHub publish and Play Fastlane deploy but not PR-only CI or make-release.py.
+  - id: Q12
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Notes offline saved-page behavior and sync service but not stale-cache offline mode or six-hour config refresh.
+  - id: Q13
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Lists the expected iPhone and Android widget sets, which clearly differ between platforms.
+  - id: Q14
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Correctly contrasts Apple Pay, Google Pay with web fallback, and shared remote donate config.
+  - id: Q15
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Mischaracterizes Android as auto-enabling sync and does not describe either platform's post-login sync prompts.
+  - id: Q16
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Gives both minimum OS versions but does not state that Android supports much older devices than iPhone.
+  - id: Q17
+    key_points_covered: [false, true, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Explains both apps request location in Places and that timing differs, without iPhone first-visit-once detail.
+  - id: Q18
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: States 100-list and 5000-article limits and that users see limit messages on both platforms.
+  - id: Q19
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Unknown confidence; lists expiry options including an extra year and omits default permanent and Change action.
+  - id: Q20
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Discusses semantic and interleaved search config instead of the 24-result cap and title-count full-text gate.

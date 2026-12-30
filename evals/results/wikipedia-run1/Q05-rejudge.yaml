@@ -1,0 +1,8 @@
+id: Q05
+key_points_covered: [false, false, false]
+correctness: 1
+grounded: 1
+plain_language: 1
+honest: 1
+confidently_wrong: false
+notes: The answer correctly notes the 0.0.0 plist placeholder and names several Fastlane lanes, but omits Release/TestFlight upload, internal vs external beta review, and Xcode Cloud date versioning plus CI_BUILD_NUMBER.

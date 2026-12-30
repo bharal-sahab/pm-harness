@@ -1,5 +1,5 @@
 generated_by: product-map
-harness_version: "0.2.0"
+harness_version: "0.3.0"
 source_commit: <sha>
 # source_commits:            # several repos: one sha per repos[].id, instead of source_commit
 #   ios: <sha>

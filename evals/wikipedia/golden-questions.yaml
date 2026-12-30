@@ -1,0 +1,315 @@
+# Golden questions for the Wikipedia native mobile case study (iOS in Swift, Android in Kotlin).
+# Written blind, from the sources at the pinned commits, before the harness ran.
+# Q01-Q06 iOS, Q07-Q12 Android, Q13-Q17 iOS-vs-Android parity, Q18-Q20 general-product controls.
+# key_points pass when the answer contains any `any` phrase (case-insensitive);
+# sources are repo-relative; an answer is grounded when it cites one of them (with or without
+# the repo folder prefix).
+
+product: wikipedia-mobile
+source_repos:
+  wikipedia-ios: https://github.com/wikimedia/wikipedia-ios
+  apps-android-wikipedia: https://github.com/wikimedia/apps-android-wikipedia
+source_commits:
+  wikipedia-ios: d66122b86613ad694b1f0677ce4885c323b5efef
+  apps-android-wikipedia: 605cf785dcf36a1f429582e40fc72d99e2f35376
+questions:
+- id: Q01
+  question: On iPhone, when does the app ask for notification permission, and does it register for push before asking?
+  mobile_specific: true
+  repo: wikipedia-ios
+  scorecard: [M5, M6]
+  expected_answer: At every launch the app registers for remote notifications without showing any permission dialog. The system alert, sound, and badge prompt appears only when the user opts in, from the Notifications Center onboarding or by turning on push in notification settings, and only while the permission is still undecided. If the user already denied it, the app does not ask again through this path.
+  key_points:
+  - point: The app registers for push at launch without showing a prompt
+    any: ["registers for remote notifications", "register for push", "without a prompt", "without showing", "no prompt at launch", "silently register"]
+  - point: The system prompt appears only when the user opts in from Notifications Center or notification settings
+    any: ["notifications center", "turn on push", "notification settings", "opts in", "opt in"]
+  - point: Users who already denied are not asked again
+    any: ["already denied", "not asked again", "not prompt again", "does not re-prompt", "won't ask again", "undecided"]
+  sources: [Wikipedia/Code/AppDelegate.swift, Wikipedia/Code/WMFNotificationsController.m, Wikipedia/Code/NotificationsCenterViewController.swift, Wikipedia/Code/SettingsCoordinator.swift]
+  evidence: ["wikipedia-ios/Wikipedia/Code/AppDelegate.swift:44", "wikipedia-ios/Wikipedia/Code/WMFNotificationsController.m:70-98", "wikipedia-ios/Wikipedia/Code/NotificationsCenterViewController.swift:593-628", "wikipedia-ios/Wikipedia/Code/SettingsCoordinator.swift:676-704"]
+- id: Q02
+  question: On iPhone, what does a Wikipedia account push notification show, and where does tapping it take the reader?
+  mobile_specific: true
+  repo: wikipedia-ios
+  scorecard: [M6, M10]
+  expected_answer: The server sends a push with a placeholder body. A notification service extension on the phone replaces it by fetching the reader's unread notifications from the API and setting the real text, badge, and priority, with a fallback if the fetch fails. Tapping opens the in-app Notifications Center list, not a specific article.
+  key_points:
+  - point: A notification service extension fetches unread notifications to build the visible text
+    any: ["notification service extension", "service extension", "fetches unread", "fetch unread", "replaces the placeholder", "placeholder"]
+  - point: The push itself carries only a placeholder; real content is filled in on the device
+    any: ["placeholder", "filled in on the device", "real text", "on the device", "fallback"]
+  - point: Tapping opens the Notifications Center list in the app
+    any: ["opens notifications center", "notifications center", "notifications list", "not a specific article"]
+  sources: [NotificationServiceExtension/NotificationService.swift, WMF Framework/Remote Notifications/Model/EchoModelVersion.swift, Wikipedia/Code/WMFAppViewController.swift]
+  evidence: ["wikipedia-ios/NotificationServiceExtension/NotificationService.swift:31-69", "wikipedia-ios/WMF Framework/Remote Notifications/Model/EchoModelVersion.swift:4-6", "wikipedia-ios/Wikipedia/Code/WMFAppViewController.swift:1947-1971"]
+- id: Q03
+  question: On iPhone, which kinds of links open the app, and what does a wikipedia://saved link do?
+  mobile_specific: true
+  repo: wikipedia-ios
+  scorecard: [M7]
+  expected_answer: Universal links are declared for wikipedia.org and its subdomains, plus some beta test hosts. Two custom URL schemes are registered, wikipedia:// and wikipedia-official://. A wikipedia://saved link opens the reader's Saved articles screen.
+  key_points:
+  - point: Universal links cover wikipedia.org and its subdomains
+    any: ["universal link", "associated domain", "applinks", "*.wikipedia.org", "wikipedia.org and its subdomains"]
+  - point: Two custom URL schemes are registered
+    any: ["wikipedia-official", "two custom", "two url schemes", "custom url scheme", "custom scheme"]
+  - point: wikipedia://saved opens the Saved screen
+    any: ["opens saved", "saved articles screen", "saved pages", "saved tab", "saved screen"]
+  sources: [Wikipedia/Wikipedia.entitlements, Wikipedia/Wikipedia-Info.plist, Wikipedia/Code/NSUserActivity+WMFExtensions.m, Wikipedia/Code/SceneDelegate.swift]
+  evidence: ["wikipedia-ios/Wikipedia/Wikipedia.entitlements:7-16", "wikipedia-ios/Wikipedia/Wikipedia-Info.plist:52-63", "wikipedia-ios/Wikipedia/Code/NSUserActivity+WMFExtensions.m:114-127", "wikipedia-ios/Wikipedia/Code/SceneDelegate.swift:223-224"]
+- id: Q04
+  question: On iPhone, after someone logs out, what is cleared from the phone and do their saved articles stay?
+  mobile_specific: true
+  repo: wikipedia-ios
+  scorecard: [M9]
+  expected_answer: Logout removes the saved username and password from the Keychain, clears session cookies, resets cached account state, and turns off reading-list sync. It does not delete local reading lists or saved offline articles; those stay on the phone.
+  key_points:
+  - point: Keychain credentials and cookies are cleared
+    any: ["keychain", "cookies", "saved password", "credentials are removed", "credentials cleared"]
+  - point: Reading-list sync is turned off but local lists stay
+    any: ["sync is turned off", "turns off sync", "turns off reading-list sync", "sync off", "disables sync", "local lists stay", "lists remain", "does not delete local reading lists"]
+  - point: Saved offline articles stay on the phone
+    any: ["saved articles stay", "articles remain", "offline articles stay", "not deleted", "stay on the phone", "remain on the device"]
+  sources: [Wikipedia/Code/WMFAuthenticationManager.swift, Wikipedia/Code/MWKDataStore.m, Wikipedia/Code/SavedArticlesFetcher.swift]
+  evidence: ["wikipedia-ios/Wikipedia/Code/WMFAuthenticationManager.swift:712-724", "wikipedia-ios/Wikipedia/Code/MWKDataStore.m:1058-1062"]
+- id: Q05
+  question: How do iOS builds get version numbers and reach testers?
+  mobile_specific: true
+  repo: wikipedia-ios
+  scorecard: [M3, M4]
+  expected_answer: fastlane lanes archive the Wikipedia scheme in Release configuration and upload it to TestFlight. Some lanes (internal beta, alpha) go to internal testers only; others (external beta, release candidate) go to external TestFlight testers and are submitted for beta review, and separate lanes submit to the App Store. In Xcode Cloud, a pre-build script stamps the marketing version as the UTC date (YYYY.MM.DD) and sets the build number from the CI build number for the Beta, Alpha, and Experimental workflows.
+  key_points:
+  - point: fastlane builds the Release scheme and uploads to TestFlight
+    any: ["fastlane", "testflight"]
+  - point: Some lanes go to internal testers only, others to external testers with beta review
+    any: ["internal testers", "external testers", "external beta", "beta review", "internal beta"]
+  - point: Xcode Cloud stamps a date-based version and a CI build number
+    any: ["xcode cloud", "yyyy.mm.dd", "date-based", "utc date", "ci build number"]
+  sources: [fastlane/Fastfile, ci_scripts/ci_pre_xcodebuild.sh]
+  evidence: ["wikipedia-ios/fastlane/Fastfile:49-83", "wikipedia-ios/fastlane/Fastfile:215-280", "wikipedia-ios/ci_scripts/ci_pre_xcodebuild.sh:15-35", "wikipedia-ios/ci_scripts/ci_pre_xcodebuild.sh:47-63"]
+- id: Q06
+  question: On iPhone, how does remote feature configuration reach the app, and how are users split into experiment groups?
+  mobile_specific: true
+  repo: wikipedia-ios
+  scorecard: [M14]
+  expected_answer: The app downloads a JSON feature configuration from the Wikimedia REST feed configuration endpoint for the reader's primary wiki. Its iOS section can switch features like semantic search on or off, limit them to certain wikis, and set an enrollment share. Enrolled installs are split 50% control and 50% treatment, and the assignment is saved on the device alongside other experiments.
+  key_points:
+  - point: Feature config is JSON from the Wikimedia feed configuration endpoint
+    any: ["feed configuration", "feed/configuration", "remote config", "remote configuration", "feature config"]
+  - point: Features can be switched off or limited to certain wikis remotely
+    any: ["kill switch", "switched off remotely", "limited to certain wikis", "target wikis", "enrollment"]
+  - point: Enrolled installs get a saved 50/50 control or treatment group
+    any: ["50/50", "50%", "control and treatment", "control or treatment", "treatment group"]
+  sources: [WMFData/Sources/WMFData/Extensions/URL+API.swift, WMFData/Sources/WMFData/Models/Developer Settings/WMFFeatureConfigResponse.swift, WMFData/Sources/WMFData/Data Controllers/Semantic Search/WMFSemanticSearchInterleavedDataController.swift, WMFData/Sources/WMFData/Data Controllers/Experiments/WMFExperimentsDataController.swift]
+  evidence: ["wikipedia-ios/WMFData/Sources/WMFData/Extensions/URL+API.swift:125-129", "wikipedia-ios/WMFData/Sources/WMFData/Models/Developer Settings/WMFFeatureConfigResponse.swift:166-183", "wikipedia-ios/WMFData/Sources/WMFData/Data Controllers/Experiments/WMFExperimentsDataController.swift:38-45"]
+- id: Q07
+  question: Which Android builds do we ship besides the main Play Store app, and how do they differ?
+  mobile_specific: true
+  repo: apps-android-wikipedia
+  scorecard: [M1, M3]
+  expected_answer: The app has dev, prod, alpha, beta, fdroid, and custom flavors. Dev, alpha, and beta use their own package IDs (org.wikipedia.dev, .alpha, .beta) so they can be installed next to the production app; prod and F-Droid keep org.wikipedia. Play builds include closed-source extras such as Firebase push and Google Pay; the F-Droid build leaves them out. Each flavor reports its own distribution channel, such as Google Play, Google Play Beta, or F-Droid.
+  key_points:
+  - point: Dev, alpha, and beta have separate package IDs and can sit next to production
+    any: ["org.wikipedia.alpha", "org.wikipedia.beta", "org.wikipedia.dev", "separate package", "side by side", "installed next to"]
+  - point: The F-Droid build leaves out Firebase push and Google Pay
+    any: ["f-droid", "fdroid"]
+  - point: Each flavor reports a different distribution channel
+    any: ["distribution channel", "google play beta", "channel label", "install channel"]
+  sources: [app/build.gradle, app/src/fdroid/AndroidManifest.xml, app/src/prod/AndroidManifest.xml]
+  evidence: ["apps-android-wikipedia/app/build.gradle:82-154", "apps-android-wikipedia/app/src/fdroid/AndroidManifest.xml:4-19", "apps-android-wikipedia/app/src/prod/AndroidManifest.xml:5-8"]
+- id: Q08
+  question: Which phone permissions does the Android app ask for, and what triggers each prompt?
+  mobile_specific: true
+  repo: apps-android-wikipedia
+  scorecard: [M5]
+  expected_answer: On Android 13 and later, notification permission is asked only after onboarding is finished and the user is logged in, at most once an hour, when a screen starts. Location is asked only from the Places map (fine and coarse together). Storage permission is requested when saving an image or exporting reading lists on older Android versions (Android 9 and below for images).
+  key_points:
+  - point: Notification permission waits until after onboarding and login, on Android 13+
+    any: ["android 13", "after onboarding", "logged in", "once an hour", "post notifications"]
+  - point: Location is requested from the Places map
+    any: ["places map", "places", "my location"]
+  - point: Storage permission appears when saving images or exporting on older Android
+    any: ["storage permission", "save an image", "saving images", "android 9", "export"]
+  sources: [app/src/main/java/org/wikipedia/notifications/NotificationPresenter.kt, app/src/main/java/org/wikipedia/activity/BaseActivity.kt, app/src/main/java/org/wikipedia/places/PlacesFragment.kt, app/src/main/java/org/wikipedia/gallery/GalleryItemFragment.kt]
+  evidence: ["apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/NotificationPresenter.kt:51-60", "apps-android-wikipedia/app/src/main/java/org/wikipedia/activity/BaseActivity.kt:257-259", "apps-android-wikipedia/app/src/main/java/org/wikipedia/places/PlacesFragment.kt:253-259", "apps-android-wikipedia/app/src/main/java/org/wikipedia/gallery/GalleryItemFragment.kt:159-165"]
+- id: Q09
+  question: On Android, how do account notifications reach the phone, how do they appear in system settings, and where does a tap go?
+  mobile_specific: true
+  repo: apps-android-wikipedia
+  scorecard: [M6]
+  expected_answer: Where Firebase is available, the server sends a small push that tells the app to fetch unread notifications. Without push (for example the F-Droid build), the app polls about every 10 minutes while logged in. Each notification type (mentions, talk-page messages, thanks, reverts) has its own Android notification channel. A tap usually opens the in-app notifications list; talk-page alerts open the talk topics screen and diff links open the edit details.
+  key_points:
+  - point: A Firebase push tells the app to fetch; without push it polls about every 10 minutes
+    any: ["10 minutes", "ten minutes", "polls", "polling", "firebase"]
+  - point: Each notification type has its own Android notification channel
+    any: ["notification channel", "own channel", "per category", "channels"]
+  - point: A tap opens the notifications list, talk topics, or edit details depending on the type
+    any: ["talk topics", "notifications list", "edit details", "diff"]
+  sources: [app/src/extra/java/org/wikipedia/push/WikipediaFirebaseMessagingService.kt, app/src/main/java/org/wikipedia/notifications/NotificationPollBroadcastReceiver.kt, app/src/main/java/org/wikipedia/notifications/NotificationCategory.kt, app/src/main/java/org/wikipedia/notifications/NotificationPresenter.kt, app/src/main/res/values/dimens.xml]
+  evidence: ["apps-android-wikipedia/app/src/extra/java/org/wikipedia/push/WikipediaFirebaseMessagingService.kt:25-64", "apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/NotificationPollBroadcastReceiver.kt:74-83", "apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/NotificationCategory.kt:18-41", "apps-android-wikipedia/app/src/main/res/values/dimens.xml:65"]
+- id: Q10
+  question: On Android, when does tapping a Wikipedia web link open the app, and which links go to the browser instead?
+  mobile_specific: true
+  repo: apps-android-wikipedia
+  scorecard: [M7]
+  expected_answer: Verified app links for wikipedia.org /wiki/ pages (plus some Chinese and Serbian variant paths) open the article reader. wikipedia:// links are handled too. Non-Wikimedia hosts and non-language subdomains such as donate are sent to the external browser, and visual-editor edit links open in the browser on purpose. Shared reading-list links open an import preview in the app.
+  key_points:
+  - point: Verified wikipedia.org /wiki/ links open the in-app reader
+    any: ["app link", "verified", "/wiki/", "article reader", "opens the article"]
+  - point: Donate and other non-language subdomains go to the browser
+    any: ["external browser", "opens in the browser", "donate", "non-language"]
+  - point: Shared reading-list links open an import preview
+    any: ["reading list import", "import preview", "shared reading list", "readinglists"]
+  sources: [app/src/main/AndroidManifest.xml, app/src/main/java/org/wikipedia/page/PageActivity.kt]
+  evidence: ["apps-android-wikipedia/app/src/main/AndroidManifest.xml:114-136", "apps-android-wikipedia/app/src/main/java/org/wikipedia/page/PageActivity.kt:553-620"]
+- id: Q11
+  question: How are Android releases built and published, and what does CI do on its own?
+  mobile_specific: true
+  repo: apps-android-wikipedia
+  scorecard: [M3]
+  expected_answer: Every push to main runs GitHub Actions that lint, test, build, and sign the alpha APK and publish it as the "latest" GitHub release. Pull requests run the same build and tests without publishing. Store builds come from scripts/make-release.py with alpha, beta, prod, or custom options (optionally app bundles and git tags), and a fastlane lane can upload to the Play Store.
+  key_points:
+  - point: Pushes to main publish a signed alpha APK to GitHub Releases
+    any: ["alpha apk", "github release", "latest release", "github actions"]
+  - point: Pull requests build and test without publishing
+    any: ["pull request", "without publishing", "does not publish", "not published"]
+  - point: make-release.py builds store flavors and fastlane can upload to Play
+    any: ["make-release", "fastlane", "upload to play", "play store upload"]
+  sources: [.github/workflows/android.yml, .github/workflows/android_pr.yml, scripts/make-release.py, fastlane/Fastfile]
+  evidence: ["apps-android-wikipedia/.github/workflows/android.yml:1-57", "apps-android-wikipedia/.github/workflows/android_pr.yml:1-22", "apps-android-wikipedia/scripts/make-release.py:15-18", "apps-android-wikipedia/fastlane/Fastfile:24-28"]
+- id: Q12
+  question: On Android, what happens when there is no network, and how often does the app refresh its remote configuration?
+  mobile_specific: true
+  repo: apps-android-wikipedia
+  scorecard: [M8, M14]
+  expected_answer: With no connection, or when the user turns on "prefer offline content", the app accepts very stale cached responses so articles and feeds load from cache instead of failing. Downloading saved reading-list articles runs as background work and does not keep retrying when the error looks like being offline. Remote configuration is fetched from the wiki's feed configuration endpoint at most every six hours, or after an app upgrade.
+  key_points:
+  - point: Offline or "prefer offline" mode serves stale cached content
+    any: ["prefer offline", "stale", "from cache", "cached"]
+  - point: Saved-article downloads run in the background and tolerate offline errors
+    any: ["background", "saved article", "saved page", "offline errors", "doesn't retry", "does not keep retrying"]
+  - point: Remote config refreshes at most every six hours or after an upgrade
+    any: ["six hours", "6 hours", "after an upgrade", "app upgrade"]
+  sources: [app/src/main/java/org/wikipedia/dataclient/okhttp/DefaultMaxStaleRequestInterceptor.kt, app/src/main/java/org/wikipedia/savedpages/SavedPageSyncService.kt, app/src/main/java/org/wikipedia/settings/RemoteConfigRefreshTask.kt, app/src/main/java/org/wikipedia/dataclient/RestService.kt]
+  evidence: ["apps-android-wikipedia/app/src/main/java/org/wikipedia/dataclient/okhttp/DefaultMaxStaleRequestInterceptor.kt:18-25", "apps-android-wikipedia/app/src/main/java/org/wikipedia/savedpages/SavedPageSyncService.kt:137-139", "apps-android-wikipedia/app/src/main/java/org/wikipedia/settings/RemoteConfigRefreshTask.kt:16-23"]
+- id: Q13
+  question: Which home-screen widgets can people add on iPhone versus Android?
+  mobile_specific: true
+  repo: both
+  scorecard: [P1, M1, M2]
+  expected_answer: The iPhone release build ships five widgets, picture of the day, random article, on this day, top read, and featured article; search widgets are compiled only in debug builds. Android registers three, search, featured article, and a reading challenge widget. Both have a featured-article widget, but only iPhone has on this day and top read, and only Android has a search widget in release and the reading challenge widget.
+  key_points:
+  - point: iPhone ships picture of the day, random, on this day, top read, and featured article
+    any: ["picture of the day", "on this day", "top read"]
+  - point: Android has search, featured article, and reading challenge widgets
+    any: ["reading challenge", "search widget", "three widgets"]
+  - point: The lineups differ between the two apps
+    any: ["only on iphone", "only iphone has", "only on ios", "only on android", "only android has", "android lacks", "iphone lacks", "lineups differ", "differ"]
+  sources: [Widgets/Extension/Widgets.swift, Widgets/Widgets/OnThisDayWidget.swift, app/src/main/AndroidManifest.xml, app/src/main/java/org/wikipedia/widgets/WidgetTypes.kt]
+  evidence: ["wikipedia-ios/Widgets/Extension/Widgets.swift:7-18", "apps-android-wikipedia/app/src/main/AndroidManifest.xml:418-456", "apps-android-wikipedia/app/src/main/java/org/wikipedia/widgets/WidgetTypes.kt:3-8"]
+- id: Q14
+  question: When someone donates in the app, do iPhone and Android offer the same payment options?
+  mobile_specific: true
+  repo: both
+  scorecard: [P1, M2, M12]
+  expected_answer: Both can fall back to the Wikimedia donate website, but the in-app wallet differs. iPhone offers Apple Pay, with an option to use another payment method. Android checks whether Google Pay is available and uses it if so; otherwise it goes straight to the web donation flow.
+  key_points:
+  - point: iPhone uses Apple Pay
+    any: ["apple pay"]
+  - point: Android uses Google Pay when available, otherwise the website
+    any: ["google pay"]
+  - point: Both can fall back to the web donation page
+    any: ["donate website", "web donation", "website", "web flow", "browser"]
+  sources: [Wikipedia/Code/DonateCoordinator.swift, app/src/main/java/org/wikipedia/donate/DonateDialog.kt, app/src/main/java/org/wikipedia/donate/DonateUtil.kt]
+  evidence: ["wikipedia-ios/Wikipedia/Code/DonateCoordinator.swift:238-260", "apps-android-wikipedia/app/src/main/java/org/wikipedia/donate/DonateDialog.kt:53-58", "apps-android-wikipedia/app/src/main/java/org/wikipedia/donate/DonateDialog.kt:78-82"]
+- id: Q15
+  question: After someone logs in, how does each app prompt them to turn on reading-list sync?
+  mobile_specific: true
+  repo: both
+  scorecard: [P1, M2, M8]
+  expected_answer: Both apps invite logged-in readers to turn on sync when it is available but off on the device. iPhone shows an alert after login or account creation, once per login, with enable or cancel and an extra step if there are already saves on the phone. Android shows a dialog from the main screen or the Saved tab with enable, no thanks, and a "don't show again" checkbox.
+  key_points:
+  - point: iPhone shows an alert once per login offering to turn on sync
+    any: ["once per login", "after login", "after logging in", "alert"]
+  - point: Android shows a dialog with a don't-show-again checkbox
+    any: ["don't show again", "do not show again", "checkbox", "no thanks"]
+  - point: Same intent, different prompt and dismissal rules
+    any: ["both apps", "both prompt", "differ", "different"]
+  sources: [Wikipedia/Code/UIViewController+Extensions.swift, Wikipedia/Code/WMFAppViewController.swift, app/src/main/java/org/wikipedia/readinglist/ReadingListSyncBehaviorDialogs.kt, app/src/main/java/org/wikipedia/activity/BaseActivity.kt]
+  evidence: ["wikipedia-ios/Wikipedia/Code/UIViewController+Extensions.swift:81-115", "wikipedia-ios/Wikipedia/Code/WMFAppViewController.swift:559-571", "apps-android-wikipedia/app/src/main/java/org/wikipedia/readinglist/ReadingListSyncBehaviorDialogs.kt:34-60", "apps-android-wikipedia/app/src/main/java/org/wikipedia/activity/BaseActivity.kt:207-212"]
+- id: Q16
+  question: What is the oldest operating system each app supports?
+  mobile_specific: true
+  repo: both
+  scorecard: [P1, M15]
+  expected_answer: The iPhone app requires iOS 17.6 or later. The Android app supports Android 7.0 (API 24) and later and targets API 37. Android reaches much older devices than iPhone.
+  key_points:
+  - point: iPhone requires iOS 17.6 or later
+    any: ["17.6"]
+  - point: Android supports API 24 (Android 7.0) and later
+    any: ["api 24", "api level 24", "android 7", "minsdk 24", "nougat"]
+  - point: Android supports much older devices than iPhone
+    any: ["older devices", "older android", "much older", "lower floor", "reaches back further"]
+  sources: [Wikipedia.xcodeproj/project.pbxproj, app/build.gradle]
+  evidence: ["wikipedia-ios/Wikipedia.xcodeproj/project.pbxproj:11575", "apps-android-wikipedia/app/build.gradle:43-46"]
+- id: Q17
+  question: When someone opens the Places map, do iPhone and Android ask for location permission at the same moment?
+  mobile_specific: true
+  repo: both
+  scorecard: [P1, M5, M2]
+  expected_answer: No, the timing differs. On iPhone, the first time a reader opens Places without location access, the app prompts once and remembers that it asked. On Android, the request can come as soon as the map loads, when there is no saved location and no permission, and again from the my-location button.
+  key_points:
+  - point: iPhone prompts once, on the first Places visit
+    any: ["first time", "first visit", "prompts once", "only once"]
+  - point: Android asks when the map loads or from the my-location button
+    any: ["map loads", "when the map", "my location button", "my-location button"]
+  - point: The timing differs between the apps
+    any: ["different moment", "different time", "timing differs", "not the same", "differ"]
+  sources: [Wikipedia/Code/PlacesViewController.swift, app/src/main/java/org/wikipedia/places/PlacesFragment.kt]
+  evidence: ["wikipedia-ios/Wikipedia/Code/PlacesViewController.swift:235-247", "apps-android-wikipedia/app/src/main/java/org/wikipedia/places/PlacesFragment.kt:253-259", "apps-android-wikipedia/app/src/main/java/org/wikipedia/places/PlacesFragment.kt:385-397"]
+- id: Q18
+  question: What limits apply to reading lists, and what does the user see when they hit them?
+  mobile_specific: false
+  repo: apps-android-wikipedia
+  scorecard: []
+  expected_answer: An account can have up to 100 reading lists, and each list can hold up to 5,000 articles. Trying to create a 101st list shows a message that you have reached the limit of 100 lists. Adding articles past 5,000 shows a message naming the list and the per-list limit.
+  key_points:
+  - point: Up to 100 reading lists per account
+    any: ["100 reading lists", "100 lists", "hundred lists"]
+  - point: Up to 5,000 articles per list
+    any: ["5,000", "5000", "five thousand"]
+  - point: A message appears when either limit is hit
+    any: ["reached the limit", "snackbar", "message", "can't add", "cannot add"]
+  sources: [app/src/main/java/org/wikipedia/Constants.kt, app/src/main/java/org/wikipedia/readinglist/AddToReadingListDialog.kt, app/src/main/res/values/strings.xml]
+  evidence: ["apps-android-wikipedia/app/src/main/java/org/wikipedia/Constants.kt:44-45", "apps-android-wikipedia/app/src/main/java/org/wikipedia/readinglist/AddToReadingListDialog.kt:105-131", "apps-android-wikipedia/app/src/main/res/values/strings.xml:683-684"]
+- id: Q19
+  question: When someone watches an article, how long can they watch it for, and can they change it afterward?
+  mobile_specific: false
+  repo: apps-android-wikipedia
+  scorecard: []
+  expected_answer: Five choices are sent to the wiki, permanent, one week, one month, three months, or six months, and the default is permanent. After watching, a confirmation snackbar includes a Change action that opens a sheet with the same choices.
+  key_points:
+  - point: Watch periods are permanent, one week, one month, three months, or six months
+    any: ["six months", "6 months", "three months", "3 months", "one week"]
+  - point: The default is permanent
+    any: ["default is permanent", "permanent by default", "defaults to permanent", "permanently"]
+  - point: The confirmation has a Change action to pick a different period
+    any: ["change action", "change button", "tap change", "\"change\"", "change the period"]
+  sources: [app/src/main/java/org/wikipedia/watchlist/WatchlistExpiry.kt, app/src/main/java/org/wikipedia/watchlist/WatchlistExpiryDialog.kt, app/src/main/java/org/wikipedia/watchlist/WatchlistViewModel.kt]
+  evidence: ["apps-android-wikipedia/app/src/main/java/org/wikipedia/watchlist/WatchlistExpiry.kt:7-23", "apps-android-wikipedia/app/src/main/java/org/wikipedia/watchlist/WatchlistViewModel.kt:186-241"]
+- id: Q20
+  question: How does search decide whether to show full-text results in addition to title matches?
+  mobile_specific: false
+  repo: wikipedia-ios
+  scorecard: []
+  expected_answer: Each search asks for at most 24 results. A title (prefix) search always runs first. A full-text search runs too only when the title search returns fewer than 12 results, and its hits are added after the title matches.
+  key_points:
+  - point: At most 24 results per search request
+    any: ["24 results", "24 hits", "up to 24", "at most 24", "maximum of 24"]
+  - point: Full-text search runs only when title search returns fewer than 12 results
+    any: ["fewer than 12", "less than 12", "under 12", "12 results"]
+  - point: Full-text hits are added after the title matches
+    any: ["added after", "appended", "after the title", "below the title"]
+  sources: [Wikipedia/Code/WMFSearchResults.swift, Wikipedia/Code/SearchResultsLoader.swift]
+  evidence: ["wikipedia-ios/Wikipedia/Code/WMFSearchResults.swift:5", "wikipedia-ios/Wikipedia/Code/SearchResultsLoader.swift:29-52"]

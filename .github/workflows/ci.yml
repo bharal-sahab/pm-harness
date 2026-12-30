@@ -26,6 +26,7 @@ jobs:
         run: |
           python3 scripts/check_pm.py examples/medusa/pm --strict
           python3 scripts/check_pm.py examples/bluesky/pm --strict
+          python3 scripts/check_pm.py examples/wikipedia/pm --strict
 
       - name: Smoke-test skill scripts on the example initiative
         env:
@@ -109,3 +110,37 @@ jobs:
 
       - name: Every citation in the example resolves
         run: python3 scripts/check_pm.py examples/bluesky/pm --repo /tmp/bluesky --strict
+
+  wikipedia-citations:
+    name: Wikipedia example cites real code (two repos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - run: pip install pyyaml
+
+      - name: Download both apps at the commits the example was built from
+        run: |
+          set -euo pipefail
+          meta=examples/wikipedia/pm/product/_meta.yaml
+          ios=$(sed -n 's/^  ios: *//p' "$meta")
+          android=$(sed -n 's/^  android: *//p' "$meta")
+          echo "iOS commit: $ios"; echo "Android commit: $android"
+          mkdir -p /tmp/wikipedia/wikipedia-ios /tmp/wikipedia/apps-android-wikipedia
+          curl -sSfL "https://codeload.github.com/wikimedia/wikipedia-ios/tar.gz/$ios" \
+            | tar -xz -C /tmp/wikipedia/wikipedia-ios --strip-components=1
+          curl -sSfL "https://codeload.github.com/wikimedia/apps-android-wikipedia/tar.gz/$android" \
+            | tar -xz -C /tmp/wikipedia/apps-android-wikipedia --strip-components=1
+
+      - name: Every citation in the example resolves
+        run: python3 scripts/check_pm.py examples/wikipedia/pm --repo /tmp/wikipedia --strict
+
+      # The latest run is below the pass bar (see the case study), so only citation validity is enforced.
+      - name: Golden answers cite real code (latest run)
+        run: |
+          python3 evals/run_golden.py grade evals/wikipedia/golden-questions.yaml \
+            evals/results/wikipedia-run3/answers.yaml --repo /tmp/wikipedia > /tmp/wiki-grade.md || true
+          cat /tmp/wiki-grade.md
+          grep -q '^| Invalid citations | 0 |' /tmp/wiki-grade.md

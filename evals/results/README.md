@@ -56,6 +56,29 @@ before any map existed. Both maps were made blind by Grok; Composer answered and
   put in the code-citation field. Tell answering agents to cite code paths only.
 - The `verdicts.yaml` file in each run holds the judge's call per key point.
 
+## Wikipedia (native iOS + Android, two repos)
+
+Pilot: [wikimedia/wikipedia-ios](https://github.com/wikimedia/wikipedia-ios) at
+`d66122b86613ad694b1f0677ce4885c323b5efef` and
+[wikimedia/apps-android-wikipedia](https://github.com/wikimedia/apps-android-wikipedia) at
+`605cf785dcf36a1f429582e40fc72d99e2f35376`. Questions:
+[evals/wikipedia](../wikipedia/golden-questions.yaml), 20 questions (60 key points: 6 iOS, 6
+Android, 5 parity, 3 general). All three maps were built blind by Grok; Composer answered and
+judged. See the [case study](../../case-studies/wikipedia-native/).
+
+| Run | Agent | Knowledge base | Result | Coverage (avg / lowest) | Grounded | Invalid citations |
+|-----|-------|----------------|--------|-------------------------|----------|-------------------|
+| [run1](wikipedia-run1/report.md) | Grok maps, Composer answers | v0.2.0 | FAIL | 0.30 / 0.00 | 0.65 | 0 |
+| [run2](wikipedia-run2/report.md) | Grok maps, Composer answers | v0.3.0, groups A+C+D | FAIL | 0.45 / 0.00 | 0.80 | 0 |
+| [run3](wikipedia-run3/report.md) | Grok maps, Composer answers | v0.3.0, groups A+C+D+B | FAIL | 0.45 / 0.00 | 0.80 | 0 |
+
+The judge covered 15, 24, and 24 of 60 key points across the three runs. Run 1 had one
+confidently wrong answer; runs 2 and 3 had none. None of the runs met the pass bar (coverage
+>= 0.85, grounded >= 0.9). After run 1, golden Q05 wrongly required internal-only TestFlight;
+the key point was fixed and Q05 re-judged
+([Q05-rejudge.yaml](wikipedia-run1/Q05-rejudge.yaml)) before runs 2 and 3. All three reports are graded
+against the corrected question file (run 1 scored 0.28 before the correction).
+
 ## Cross-agent runs
 
 Not run yet. The Claude Code, Codex, and Cursor CLIs were not installed on the machine

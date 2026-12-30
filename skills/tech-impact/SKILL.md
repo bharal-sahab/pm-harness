@@ -4,7 +4,7 @@ description: Analyzes what a proposed change touches in the codebase (screens, A
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Tech Impact

@@ -21,7 +21,8 @@ Every example below is real output from running the skills on
 [Medusa](https://github.com/medusajs/medusa), a large open-source commerce platform (a
 TypeScript monorepo with about 35 modules). Browse it all in [examples/medusa](examples/medusa/).
 For a mobile app, see the [Bluesky case study](case-studies/bluesky-mobile/) and its map in
-[examples/bluesky](examples/bluesky/).
+[examples/bluesky](examples/bluesky/). For native iOS and Android in two repos, see the
+[Wikipedia case study](case-studies/wikipedia-native/) and [examples/wikipedia](examples/wikipedia/).
 
 **1. "Map this product for me."** The `product-map` skill writes
 [an overview](examples/medusa/pm/product/OVERVIEW.md),
@@ -154,21 +155,25 @@ get oriented on a new product.
 - The [Bluesky case study](case-studies/bluesky-mobile/) ran the harness blind on a mobile
   app, measured what it missed with 20 more golden questions and a mobile scorecard, fixed
   the gaps, and re-ran it. It also records what the agents got wrong along the way.
+- The [Wikipedia case study](case-studies/wikipedia-native/) ran the same pattern on Wikimedia's
+  separate iOS and Android apps in one workspace: three blind passes improved judge scores and
+  scorecard depth but did not reach the golden pass bar.
 - CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) does three things on every change:
   - validates every skill against the Agent Skills spec;
   - runs every script on the example;
-  - downloads Medusa and Bluesky at the exact commits the examples were built from and
-    checks that every citation resolves.
+  - downloads Medusa, Bluesky, and both Wikipedia app repos at the exact commits the examples
+    were built from and checks that every citation resolves.
 - [evals/run-cross-agent.sh](evals/run-cross-agent.sh) runs the same questions headless
   through Claude Code, Codex, or Cursor, so you can compare agents.
 
 ## Limits
 
-- The skills have been tested on two pilots: Medusa (a web and API platform) and Bluesky
-  (an Expo / React Native app for iOS, Android, and web). On Bluesky the map now covers
-  every mobile topic, but often without the specific rules a PM gets asked about. The
-  [case study](case-studies/bluesky-mobile/) lists the next steps. Native iOS or Android
-  apps and other stacks have not been tried.
+- The skills have been tested on three pilots: Medusa (web and API), Bluesky (Expo / React
+  Native for iOS, Android, and web), and Wikipedia (separate native iOS and Android repos).
+  On Bluesky and Wikipedia the map now covers most mobile topics, but often without the specific
+  rules a PM gets asked about, and Wikipedia's golden runs still fail the coverage and grounded
+  bars. See [Bluesky](case-studies/bluesky-mobile/) and
+  [Wikipedia](case-studies/wikipedia-native/) for next steps. Other stacks have not been tried.
 - Cross-agent runs have a script but no published results yet.
 - Quality depends on the agent and model. The same skills scored much lower with a Grok-built
   map than with a Claude-built one, on both pilots. The checker catches broken citations and

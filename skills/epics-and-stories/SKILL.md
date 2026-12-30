@@ -4,7 +4,7 @@ description: Breaks a PRD into epics and small, testable user stories in pm/init
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Epics and Stories

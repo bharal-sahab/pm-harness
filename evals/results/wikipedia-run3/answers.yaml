@@ -1,0 +1,291 @@
+answers:
+  - id: Q01
+    answer: >
+      The product knowledge base does not document when the iPhone app asks for
+      notification permission, or whether it registers for push (APNs) before
+      showing that prompt. It only notes that iOS uses APNs with a notification
+      service extension.
+    citations:
+      - "wikipedia-ios/Wikipedia/Wikipedia.entitlements:5"
+      - "wikipedia-ios/NotificationServiceExtension/NotificationService.swift"
+    pages_used: [platforms.md, capabilities.md]
+    confidence: unknown
+
+  - id: Q02
+    answer: >
+      Account-related push on iPhone is enriched by a notification service
+      extension that rewrites the payload before display. If the app cannot
+      resolve push content, the body falls back to "New activity on Wikipedia."
+      The knowledge base does not say which screen opens when the user taps a
+      notification.
+    citations:
+      - "wikipedia-ios/NotificationServiceExtension/NotificationService.swift:19"
+      - "wikipedia-ios/Wikipedia/Code/NotificationsCoordinator.swift"
+    pages_used: [platforms.md, capabilities.md]
+    confidence: medium
+
+  - id: Q03
+    answer: >
+      On iPhone, links can open the app through custom URL schemes
+      `wikipedia` and `wikipedia-official`, and through associated domains on
+      `https://*.wikipedia.org` (universal links). Contributor docs are cited as
+      listing deep links for article, explore, history, places, and saved URLs.
+      What a `wikipedia://saved` link does on open is not described in the
+      knowledge base.
+    citations:
+      - "wikipedia-ios/Wikipedia/Wikipedia-Info.plist:61"
+      - "wikipedia-ios/Wikipedia/Wikipedia.entitlements:8"
+      - "wikipedia-ios/docs/url_schemes.md"
+    pages_used: [platforms.md, integrations.md]
+    confidence: medium
+
+  - id: Q04
+    answer: >
+      After logout on iPhone, the user is warned that local notifications and
+      messages will be deleted, and the app may ask whether to keep synced saved
+      articles on the device—so saved articles can remain locally if the user
+      chooses to keep them. Credentials live in the Keychain alongside Core
+      Data and other on-device stores; the knowledge base does not list every
+      store wiped on logout beyond notifications/messages and the optional saved-
+      article choice.
+    citations:
+      - "wikipedia-ios/Wikipedia/Code/UIViewController+Extensions.swift:248"
+      - "wikipedia-ios/WMFLocalizations/Sources/WMFNativeLocalizations/CommonStrings.swift:712"
+      - "wikipedia-ios/Wikipedia/Code/KeychainCredentialsManager.swift"
+    pages_used: [platforms.md, capabilities.md, data-model.md]
+    confidence: high
+
+  - id: Q05
+    answer: >
+      Checked-in iOS marketing version and build are placeholders (`0.0.0` and
+      `0`); CI stamps real values at release time. GitHub Actions V2 deploys and
+      Fastlane/Xcode Cloud ship Alpha, Beta, and App Store builds. `V2 Deploy
+      Beta` builds from a date-named release-candidate branch; `V2 Submit App
+      Store` submits a TestFlight build for testers.
+    citations:
+      - "wikipedia-ios/Wikipedia/Wikipedia-Info.plist:48"
+      - "wikipedia-ios/docs/ci.md:118"
+      - "wikipedia-ios/fastlane/Fastfile"
+    pages_used: [platforms.md]
+    confidence: high
+
+  - id: Q06
+    answer: >
+      Remote feature configuration is fetched server-side and applied in the app
+      (for example via `WMFAppViewController` and developer-settings controllers).
+      On iPhone it refreshes every three hours or when the app version changes.
+      Experiments use remote keys plus Test Kitchen adapters; examples include
+      Discover (`discoverExperimentControlPercentage` default 100; only experiment
+      group B sees Discover UI) and interleaved semantic search (`enrollment` on
+      `iosv1.semanticSearchInterleaved`). Other splits are gated similarly by
+      remote config and A/B test helpers.
+    citations:
+      - "wikipedia-ios/Wikipedia/Code/WMFAppViewController.swift:25"
+      - "wikipedia-ios/Wikipedia/Code/WMFAppViewController.swift:1758"
+      - "wikipedia-ios/WMF Framework/TestKitchenAdapter.swift"
+      - "wikipedia-ios/WMFData/Sources/WMFData/Data Controllers/Discover/WMFDiscoverDataController.swift:26"
+      - "wikipedia-ios/WMFData/Sources/WMFData/Data Controllers/Discover/WMFDiscoverDataController.swift:53"
+      - "wikipedia-ios/WMFData/Sources/WMFData/Models/Developer Settings/WMFFeatureConfigResponse.swift:187"
+    pages_used: [integrations.md, how-it-is-built.md, capabilities.md]
+    confidence: high
+
+  - id: Q07
+    answer: >
+      Besides the main Play Store app (`prod`), Android ships `dev`, `alpha`,
+      `beta`, `fdroid`, and `custom` flavors. `alpha` builds can check for
+      updates via `AlphaUpdateChecker`. F-Droid is a separate flavor without
+      closed-source extras: it swaps out Google Play services, stubbing Firebase
+      Cloud Messaging and Google Pay compared with the `extra` source set used
+      on Play-track builds.
+    citations:
+      - "apps-android-wikipedia/app/build.gradle:123"
+      - "apps-android-wikipedia/fastlane/Fastfile:25"
+      - "apps-android-wikipedia/AGENTS.md:10"
+      - "apps-android-wikipedia/AGENTS.md:16"
+      - "apps-android-wikipedia/app/src/fdroid/java/org/wikipedia/push/WikipediaFirebaseMessagingService.kt:7"
+      - "apps-android-wikipedia/app/src/fdroid/java/org/wikipedia/donate/GooglePayComponent.kt:9"
+    pages_used: [platforms.md, how-it-is-built.md, integrations.md]
+    confidence: high
+
+  - id: Q08
+    answer: >
+      The Android manifest requests internet, network state, notifications, wake
+      lock, and optional coarse/fine location. Runtime prompts: opening Places
+      requests location (deny shows a required-permission message); after login
+      the app may request `POST_NOTIFICATIONS`. The knowledge base does not
+      spell out every trigger for wake lock (saved-page sync is cited as a use).
+    citations:
+      - "apps-android-wikipedia/app/src/main/AndroidManifest.xml:14"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/places/PlacesFragment.kt:134"
+      - "apps-android-wikipedia/app/src/main/res/values/strings.xml:1911"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/NotificationPresenter.kt:51"
+    pages_used: [platforms.md, journeys/log-in-or-create-account.md]
+    confidence: high
+
+  - id: Q09
+    answer: >
+      On Play-track flavors (`dev`, `beta`, `alpha`, `prod`), account
+      notifications can arrive via Firebase Cloud Messaging; F-Droid stubs push and
+      polls instead. Logged-in users receive inbox notifications, surfaced in
+      `NotificationActivity`. After login the app may prompt for notification
+      permission; if denied, notifications are not shown. How channels appear in
+      system settings and where a notification tap navigates are not documented.
+    citations:
+      - "apps-android-wikipedia/app/src/extra/java/org/wikipedia/push/WikipediaFirebaseMessagingService.kt"
+      - "apps-android-wikipedia/app/src/fdroid/java/org/wikipedia/push/WikipediaFirebaseMessagingService.kt:7"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/PollNotificationWorker.kt"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/NotificationActivity.kt"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/NotificationPresenter.kt:51"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/notifications/NotificationPresenter.kt:57"
+    pages_used: [platforms.md, capabilities.md]
+    confidence: medium
+
+  - id: Q10
+    answer: >
+      A Wikipedia web link opens the Android app when it matches verified App
+      Links for `http`/`https` on `*.wikipedia.org` with a `/wiki/` path, or
+      the `wikipedia://*.wikipedia.org` scheme; those intents open `PageActivity`.
+      The knowledge base does not list which Wikipedia or other links stay in the
+      browser instead.
+    citations:
+      - "apps-android-wikipedia/app/src/main/AndroidManifest.xml:114"
+    pages_used: [platforms.md, integrations.md]
+    confidence: medium
+
+  - id: Q11
+    answer: >
+      Android releases are built with Fastlane: the `deploy` lane runs
+      `assembleRelease` and uploads to Google Play. Build flavors include `dev`,
+      `prod`, `alpha`, `beta`, `fdroid`, and `custom`. The knowledge base does not
+      describe a separate continuous-integration workflow or what runs in CI
+      without a manual Fastlane deploy.
+    citations:
+      - "apps-android-wikipedia/fastlane/Fastfile:25"
+      - "apps-android-wikipedia/app/build.gradle:123"
+    pages_used: [platforms.md, how-it-is-built.md]
+    confidence: medium
+
+  - id: Q12
+    answer: >
+      Without a network, saved pages can still be stored offline (`OfflineObject`);
+      HTTP may be served from cache via `OfflineCacheInterceptor`, and saved-page
+      downloads can wait until connectivity returns. Reading-list sync runs as a
+      worker when the account and settings allow. Remote configuration on Android
+      refreshes every six hours or when `versionCode` changes.
+    citations:
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/offline/db/OfflineObject.kt"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/dataclient/okhttp/OfflineCacheInterceptor.kt"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/savedpages/SavedPageSyncService.kt:137"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/settings/RemoteConfigRefreshTask.kt:16"
+    pages_used: [platforms.md, capabilities.md, integrations.md]
+    confidence: medium
+
+  - id: Q13
+    answer: >
+      iPhone production home-screen widgets include Picture of the Day, Random,
+      On this day, Top read, and Featured article; Search widgets are DEBUG-only.
+      There is also a Continue Reading widget target. Android widgets are
+      Search, Featured article, Reading challenge, and Random article.
+    citations:
+      - "wikipedia-ios/Widgets/Extension/Widgets.swift:8"
+      - "wikipedia-ios/Wikipedia/Wikipedia-Info.plist:121"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/widgets/WidgetTypes.kt:3"
+    pages_used: [platforms.md, capabilities.md]
+    confidence: high
+
+  - id: Q14
+    answer: >
+      Payment options are not identical across platforms or Android flavors. iOS
+      prompts for Apple Pay and can route to another payment method (Adyen
+      merchant IDs). Android Play-track builds use Google Pay in `extra`, but
+      F-Droid stubs Google Pay as unavailable. Both journeys describe Apple Pay
+      or Google Pay versus another method, not a single shared wallet on every
+      build.
+    citations:
+      - "wikipedia-ios/Wikipedia/Code/DonateCoordinator.swift:242"
+      - "wikipedia-ios/Wikipedia/Wikipedia.entitlements:18"
+      - "apps-android-wikipedia/app/src/extra/java/org/wikipedia/donate/GooglePayComponent.kt"
+      - "apps-android-wikipedia/app/src/fdroid/java/org/wikipedia/donate/GooglePayComponent.kt:9"
+    pages_used: [platforms.md, capabilities.md, journeys/donate.md]
+    confidence: high
+
+  - id: Q15
+    answer: >
+      The knowledge base says logged-in users turn reading-list sync on as a step
+      after login, and Android skips sync until the user is logged in with sync
+      enabled, but it does not document a specific post-login prompt or screen on
+      either iPhone or Android to enable reading-list sync.
+    citations:
+      - "wikipedia-ios/WMF Framework/ReadingListsAPIController.swift"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/readinglist/sync/ReadingListSyncAdapter.kt:46"
+    pages_used: [journeys/save-and-sync-reading-list.md, capabilities.md]
+    confidence: unknown
+
+  - id: Q16
+    answer: >
+      Production iPhone builds target iOS 17.6 deployment (iPhone and iPad).
+      Android supports back to API level 24 (`minSdk` 24).
+    citations:
+      - "wikipedia-ios/Wikipedia.xcodeproj/project.pbxproj:12183"
+      - "apps-android-wikipedia/app/build.gradle:45"
+    pages_used: [platforms.md]
+    confidence: high
+
+  - id: Q17
+    answer: >
+      Both apps ask for location when the reader opens Places, but not at the same
+      point in navigation. iPhone requests permission the first time the Places tab
+      appears. Android opens Places as its own activity and requests fine/coarse
+      location at runtime in `PlacesFragment`, showing an error if denied.
+    citations:
+      - "wikipedia-ios/Wikipedia/Code/PlacesViewController.swift:240"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/places/PlacesFragment.kt:134"
+      - "wikipedia-ios/Wikipedia/Code/WMFAppViewController.swift:16"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/places/PlacesActivity.kt"
+    pages_used: [platforms.md, capabilities.md, domain-glossary.md]
+    confidence: high
+
+  - id: Q18
+    answer: >
+      Both apps default to at most 100 reading lists and 5000 articles per list.
+      On Android, a full list shows "Can't add to this list. You've reached the
+      limit of %2$d articles per list for \"%1$s\"."; too many lists shows "Can't
+      create another list. You've reached the limit of 100 reading lists per
+      account." iOS refuses adds with a per-list limit message and can mark a list
+      as not synced when list or entry sync limits are hit.
+    citations:
+      - "wikipedia-ios/Wikipedia/Code/ReadingListsController.swift:860"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/Constants.kt:44"
+      - "apps-android-wikipedia/app/src/main/res/values/strings.xml:683"
+      - "apps-android-wikipedia/app/src/main/res/values/strings.xml:684"
+      - "wikipedia-ios/WMF Framework/ReadingListsAPIController.swift:29"
+      - "wikipedia-ios/WMFLocalizations/Sources/WMFNativeLocalizations/CommonStrings.swift:299"
+    pages_used: [capabilities.md, journeys/save-and-sync-reading-list.md, data-model.md]
+    confidence: high
+
+  - id: Q19
+    answer: >
+      The knowledge base states that a watch can be temporary with an expiry on
+      both platforms (`WatchlistController`, `WatchlistExpiry`), but it does not
+      document how long watches last, which expiry options exist, or whether the
+      user can change expiry afterward.
+    citations:
+      - "wikipedia-ios/Wikipedia/Code/WatchlistController.swift:43"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/watchlist/WatchlistExpiry.kt"
+    pages_used: [capabilities.md]
+    confidence: unknown
+
+  - id: Q20
+    answer: >
+      The knowledge base describes classic (lexical) search mixed with optional
+      semantic or interleaved semantic results when remote config and experiments
+      enable them—not a separate rule for showing full-text results alongside
+      title matches. It does not document how search decides full-text versus
+      title-only results.
+    citations:
+      - "wikipedia-ios/WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleSearchDataController.swift"
+      - "wikipedia-ios/WMFData/Sources/WMFData/Data Controllers/Developer Settings/WMFDeveloperSettingsDataController.swift:519"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/settings/RemoteConfig.kt:84"
+      - "apps-android-wikipedia/app/src/main/java/org/wikipedia/search/interleave/InterleaveSearchAbTest.kt"
+    pages_used: [capabilities.md, integrations.md, domain-glossary.md]
+    confidence: unknown
