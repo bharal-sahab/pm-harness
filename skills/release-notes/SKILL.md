@@ -4,7 +4,7 @@ description: Writes release notes for an initiative in pm/initiatives/<slug>/rel
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Release Notes

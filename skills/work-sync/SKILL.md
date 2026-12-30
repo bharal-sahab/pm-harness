@@ -4,7 +4,7 @@ description: Pushes epics and stories from pm/initiatives to Jira or Linear thro
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Work Sync
