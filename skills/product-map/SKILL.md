@@ -21,7 +21,9 @@ write code.
 - **Read-only on product code.** Only write inside `pm/`.
 - **Cite everything.** Every statement about behavior ends with a backticked, repo-relative
   path, e.g. `packages/core/core-flows/src/cart/workflows/complete-cart.ts`. Add `:line` when
-  a specific line proves the point.
+  a specific line proves the point. When `pm/config.yaml` lists `repos`, cite paths relative
+  to the folder that holds `pm/`, so they start with the checkout folder (for example
+  `ios-app/Sources/Login/LoginView.swift`).
 - **Unknown beats wrong.** If the code does not answer it, write it in `open-questions.md`.
 - **Respect `exclude_paths`** in `pm/config.yaml`. Never open, quote, or describe them.
 - **Plain language.** Follow [references/writing-for-pms.md](references/writing-for-pms.md).
@@ -58,6 +60,10 @@ python3 <this-skill-dir>/scripts/survey.py . > /tmp/pm-survey.md
 ```
 
 If the repo has no git metadata, pass `--commit <sha>` when the PM knows it.
+
+When `pm/config.yaml` lists `repos`, map every listed checkout. Run the survey script once
+per checkout (`python3 <this-skill-dir>/scripts/survey.py <path>`). Read each checkout's
+README, `AGENTS.md` or `CLAUDE.md`, and `docs/`.
 
 Before you decide capability areas, read the repo's own guidance and docs:
 
@@ -100,6 +106,15 @@ findings for `platforms.md` using [references/platform-signals.md](references/pl
   `AndroidManifest.xml`, Gradle files under `android/`.
 - Native modules and extensions: `ios/`, `android/`, `modules/`, `plugins/`, and similar folders.
 - Platform-specific code: files or folders suffixed with `.ios`, `.android`, `.web`, or `.native`.
+
+For a native iOS or Android app (Swift/Xcode or Kotlin/Gradle), also follow the native
+section of [references/platform-signals.md](references/platform-signals.md). Native files
+may sit at the app root, not only under `ios/` or `android/`.
+
+A **two-app product** is one whose `repos` list has at least one entry with `platform: ios`
+and at least one with `platform: android`. For a two-app product, investigate the platform
+layer in each app's own checkout, and investigate each capability on each app. Read each
+app's own code; do not describe one app from the other's code.
 
 For each capability area, trace from the outside in:
 
@@ -150,10 +165,19 @@ Rules while writing:
   no user-facing errors, say so explicitly.
 - Every capability includes **Rules and limits:** (defaults, limits, who can do what, what
   cannot be undone, cited) and **Platform differences:** when `platforms` has more than one
-  entry (`None found.` is fine).
+  entry, or when the product is a two-app product (`None found.` is fine).
 - Link pages to each other with relative links so the knowledge base is navigable.
 - In `_meta.yaml`, record `page_sources`: for each page, the folders it was built from.
   The `product-map-refresh` skill uses this to update only the pages affected by a change.
+- When `repos` is listed, record one sha per repo in `_meta.yaml` `source_commits` (run
+  `git -C <path> rev-parse HEAD` in each checkout). Prefix `page_sources` folders with the
+  checkout folder.
+- For a two-app product, `platforms.md` `## Platform differences` holds a parity table:
+  one row per user-facing feature, columns for iOS and Android. Each cell says what that
+  app does (or `not in this app`) with a citation into that app's repo.
+- For a two-app product, give both apps the same depth. Every capability, journey step,
+  and data rule cites both apps or states plainly that one app lacks it. Read each app's
+  own code; do not describe one app from the other's code.
 
 ### 7. Audit and fix
 
@@ -167,6 +191,10 @@ supports the sentence that cites it. Fix or downgrade confidence for any that do
 Also spot-check **five specific claims** by searching the codebase for the exact strings you
 wrote: at least one UI label users see, one number or limit, and one default. If the code
 does not match, fix the page or move the gap to `open-questions.md`.
+
+For a two-app product, also check that citations into each repo are in the same range. If
+one app has far fewer, treat that as a coverage gap: fill it from that app's code, or say
+the app lacks the feature.
 
 ### 8. Hand off
 

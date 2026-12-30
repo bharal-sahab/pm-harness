@@ -1,6 +1,13 @@
 # PM harness configuration. See pm/CONVENTIONS.md.
 product_name: <Product name>
 platforms: []                  # any of: web, mobile, api, platform, desktop, cli
+# repos:                     # optional; list each checkout when the product spans several repos
+#   - id: ios                # short name used in _meta.yaml and reports
+#     path: ios-app          # folder relative to the folder that holds pm/
+#     platform: ios          # ios | android | web | api | other
+#   - id: android
+#     path: android-app
+#     platform: android
 audiences: []                  # e.g. shoppers, merchants, developers
 depth: standard                # quick | standard | deep
 tracker:

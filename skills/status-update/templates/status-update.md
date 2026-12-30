@@ -27,6 +27,15 @@ owner: <PM name>
 |------|-------|-------|
 | <Milestone or story group> | <done / in progress / not started> | <tracker key, acceptance result> |
 
+<!-- Two-app product (repos lists both platform: ios and platform: android): include the section below. -->
+
+## By app and store
+
+| App | Build status | Testing track | Store review | Production / rollout |
+|-----|--------------|---------------|--------------|----------------------|
+| iOS | | | | |
+| Android | | | | |
+
 ## Next
 
 - <What happens next, and who does it>

@@ -24,7 +24,20 @@ capabilities: [CAP-<slug>]
 | Android | | | Phone / tablet | |
 | Web | | | Desktop / mobile web | |
 
+<!-- Two-app product (repos lists both platform: ios and platform: android): omit the Web row unless platforms includes web. Add matrix rows per Android flavor or store named in platforms.md. -->
+
+## Platform matrix (two native apps)
+
+<!-- Include only when pm/config.yaml repos lists both platform: ios and platform: android. -->
+
+| App / variant | Store or track | Min OS | Latest tested | Form factor | Notes from platforms.md |
+|---------------|----------------|--------|---------------|-------------|-------------------------|
+| iOS | App Store / TestFlight (or equivalent) | | | Phone / tablet | |
+| Android | Play / testing track / other store | | | Phone / tablet | |
+
 ## Test cases
+
+<!-- Two-app product: add a Platform column (iOS / Android / n/a) when both native apps ship the feature. -->
 
 | ID | Covers | Level | Source | Preconditions and data | Steps | Expected |
 |----|--------|-------|--------|------------------------|-------|----------|

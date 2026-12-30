@@ -30,7 +30,8 @@ code_refs: [<changed files>]
 
 - <API, data, or flag concerns, or "None found">
 - **Store release** (mobile only): <files from the diff map's "Needs store release" list,
-  or "None — OTA or server-only">
+  or "None — no store binary change" (JavaScript-only Expo/React Native updates can still
+  ship over the air)>
 
 ## Check by hand
 

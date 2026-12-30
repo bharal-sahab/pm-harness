@@ -1,6 +1,9 @@
 generated_by: product-map
 harness_version: "0.2.0"
 source_commit: <sha>
+# source_commits:            # several repos: one sha per repos[].id, instead of source_commit
+#   ios: <sha>
+#   android: <sha>
 generated_at: <YYYY-MM-DD>
 depth: standard
 exclude_paths: []

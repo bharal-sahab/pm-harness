@@ -50,6 +50,14 @@ preconditions and data, the steps, and the expected result.
 
 Pick the cheapest level that proves the behavior:
 
+If the product is a two-app product (`pm/config.yaml` `repos` lists at least one entry with
+`platform: ios` and at least one with `platform: android`), treat iOS and Android as separate
+surfaces. For every acceptance criterion both apps must meet, write at least one case per app
+(same `STORY-…/ACn` reference; say **Platform: iOS** or **Platform: Android** in the steps, or
+use a Platform column in the table). When a criterion applies to only one app, cover that app and
+mark the other **n/a** with a one-line reason (for example the feature is absent on that app per
+`platforms.md`).
+
 | Level | Use for |
 |-------|---------|
 | Unit | One rule or calculation |
@@ -90,6 +98,26 @@ add to the plan:
   (for example YAML under `__e2e__/`, `e2e/`, or `.maestro/`, or Detox `*.e2e.*`) as its
   own regression row. If native config or `modules/` changed, add a case that the current
   store build does not get the change until a new binary ships.
+
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), extend the platform matrix and regression sections as follows:
+
+- **Per-app matrix:** build from `platforms.md` with one row per shipping app (iOS and Android
+  at minimum). Do not add a web row unless `platforms` includes `web`. When **Store and
+  regional rules** or build flavors in `platforms.md` describe variants (for example a second
+  Android flavor), add a row per variant and note which store each build ships to (App Store,
+  TestFlight or equivalent, Play production, Play testing tracks, F-Droid or other).
+- **How it ships:** add cases for the path the product uses: beta or internal build, store review,
+  and production rollout (including staged percent when the team uses it). Mention over-the-air
+  JavaScript updates only when `platforms.md` says the apps use them.
+- **Native automation:** for device regression rows, search each app checkout for native tests —
+  on iOS, `*Tests.swift`, `*UITests/`, and `.xctestplan`; on Android, `src/test/` (unit) and
+  `src/androidTest/` (on-device). List each suite as its own regression row with paths under the
+  checkout folder (for example `ios-app/…/LoginUITests.swift`). Keep Maestro, Detox, and YAML
+  end-to-end files when the repo has them; prefer these native locations over web-only `e2e/`
+  folders when the product ships as native apps.
+- **Store builds:** when app source, resources, or project files change, add a case that users on
+  the current store binary do not get the change until a new build is submitted and approved.
 
 - **Regression areas**: the journeys in `pm/product/journeys/` that pass through the
   touched capabilities, and the consumers listed in the tech impact. List what to re-check,

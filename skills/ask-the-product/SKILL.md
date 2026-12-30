@@ -18,6 +18,9 @@ Every answer makes the knowledge base a little better for the next person.
 - **Read-only on product code.** Only write inside `pm/`.
 - **Cite every fact** with a backticked, repo-relative path, adding `:line` when one line
   proves it. Copy citations from the knowledge base when they are there.
+- If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an
+  Android repo), citations use workspace-relative paths (for example `ios-app/…`,
+  `android-app/…`), matching the knowledge base.
 - **Unknown beats wrong.** If neither the knowledge base nor the code settles it, say so
   and record an open question.
 - **Respect `exclude_paths`** in `pm/config.yaml`. Never open, quote, or describe them.
@@ -56,6 +59,13 @@ say which one you picked. Classify it to know where to look first:
    `git diff --name-only <source_commit> HEAD -- <files you plan to cite>`. If any of them
    changed, verify that part in the code (step 3) instead of trusting the page.
 
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), compare freshness **per repo**: read `source_commits` in `pm/product/_meta.yaml` (one sha
+per `repos[].id`), run `git -C <checkout path> rev-parse HEAD`, and
+`git diff --name-only <that sha> HEAD -- <paths you plan to cite in that checkout>`. Verify
+`ios-app/` citations in the iOS checkout and `android-app/` citations in the Android checkout.
+If only one app's map is stale, re-read code in that app only.
+
 If the knowledge base fully answers the question and is fresh, go to step 4.
 
 ### 3. Verify or fill gaps in the code
@@ -86,6 +96,12 @@ Use this shape. Keep it under about 200 words unless the PM asks for more.
 **Confidence:** High | Medium | Low - <why, in one clause>
 **Worth asking engineering:** <only if something is uncertain or surprising>
 ```
+
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), read `platforms.md` **Platform differences** before you answer. When iOS and Android
+behave differently, say so in the short answer ("On iOS … / On Android …") with at least one
+citation in each app's repo. Do not answer as if both apps behave the same unless the map and
+code agree. If you only verified one app, say plainly that the other app was not checked.
 
 Explain any technical term in passing (e.g. "a *workflow*, a series of steps that undo
 themselves if one fails"). If the PM asks "show me", add the code path as a numbered list

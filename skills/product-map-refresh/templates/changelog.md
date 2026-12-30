@@ -15,6 +15,8 @@ PMs: what users can do differently, not how the code changed.
 
 ## <YYYY-MM-DD>: `<old short sha>` to `<new short sha>` (<n> commits)
 
+<!-- Several repos: one range per checkout, e.g. ios `<old>` to `<new>`; android `<old>` to `<new>`. -->
+
 ### What changed for users
 
 - **<Capability title>** (CAP-<slug>): <what users can now do, or what now behaves differently> `<path/to/file.ts:42>`

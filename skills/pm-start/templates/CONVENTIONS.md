@@ -1,9 +1,12 @@
 # PM Harness Conventions
 
 This file defines how the PM harness stores product knowledge and work artifacts.
-Every harness skill reads and writes files under one folder, `pm/`, at the root of
-the product repository. Following these rules is what lets one skill pick up
-where another left off.
+Every harness skill reads and writes files under one folder, `pm/`. When the product
+lives in one repository, `pm/` sits at the root of that repository. When the product
+is split across several repositories, check those repos out side by side in one
+workspace folder and put `pm/` in that workspace folder, beside the checkouts.
+Citations are relative to the folder that holds `pm/`. Following these rules is what
+lets one skill pick up where another left off.
 
 ## Folder layout
 
@@ -72,8 +75,9 @@ Every markdown file under `pm/` (except `CONVENTIONS.md`) starts with YAML front
 | Field | Meaning |
 |-------|---------|
 | `capabilities` | List of capability IDs from `pm/product/capabilities.md`, e.g. `[CAP-checkout]`. |
-| `code_refs` | List of repo-relative file paths the artifact relies on. |
-| `source_commit` | Git commit the content was checked against. |
+| `code_refs` | List of file paths the artifact relies on, relative to the folder that holds `pm/`. |
+| `source_commit` | Git commit the content was checked against (one repository). |
+| `source_commits` | Map of repo id to git commit, used on `pm/product/_meta.yaml` when `repos` is set in `pm/config.yaml`. |
 | `owner` | Person accountable for the artifact. |
 | `tracker` | Map: `system` (`jira`, `linear`, or `null`), `key`, `url`, `status` (the tracker's own status name), `synced_at`, and `synced_hash` (set by work-sync to detect local edits). |
 
@@ -172,7 +176,8 @@ owner: <PM name>
 
 1. **Ground every claim about the product.** When you say the product does something,
    cite the file that shows it, e.g. `(packages/medusa/src/api/store/carts/route.ts)`.
-   Paths are relative to the repository root.
+   Paths are relative to the folder that holds `pm/`. When the product spans several
+   repos, a path starts with the checkout folder, e.g. `ios-app/Sources/Login/LoginView.swift`.
 2. **Say "unknown" instead of guessing.** Add the question to `pm/product/open-questions.md`
    or to the artifact's "Open questions" section.
 3. **Plain language first.** Explain a technical term the first time it appears in a file,
@@ -192,6 +197,13 @@ owner: <PM name>
 ```yaml
 product_name: Acme Commerce
 platforms: [web, api]          # any of: web, mobile, api, platform, desktop, cli
+# repos:                       # optional; omit when the product is one repo
+#   - id: ios                  # short name used in _meta.yaml and reports
+#     path: ios-app            # folder relative to the folder that holds pm/
+#     platform: ios            # ios | android | web | api | other
+#   - id: android
+#     path: android-app
+#     platform: android
 audiences: [shoppers, merchants]
 depth: standard                # quick | standard | deep (product-map coverage)
 tracker:
@@ -211,4 +223,13 @@ python3 <skill-dir>/scripts/check_pm.py pm --repo .
 ```
 
 It reports missing frontmatter fields, duplicate IDs, broken artifact references,
-broken relative links, and `code_refs` that do not exist in the repository.
+broken relative links, and `code_refs` that do not exist under the folder that holds `pm/`.
+
+When `pm/config.yaml` lists `repos`, record the checked commit of each checkout in
+`pm/product/_meta.yaml`:
+
+```yaml
+source_commits:
+  ios: <sha>
+  android: <sha>
+```

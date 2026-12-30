@@ -84,6 +84,13 @@ built)" rather than a list of story IDs. Put IDs in links for those who want det
 Compare with the previous update: say what moved, and call out anything that has been
 "next" twice.
 
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), report progress **per app and per store track**: built, in TestFlight or Play internal /
+closed / open testing, in store review, live in production (and staged rollout percent if used).
+Use the **By app and store** table in the template. Do not state one ship date when only one app
+has reached production. Use `code_refs` path prefixes (or `platforms.md`) to see which app
+acceptance and pull requests covered.
+
 ### 5. Checkpoint and save
 
 Show the draft. After the PM confirms, save it to

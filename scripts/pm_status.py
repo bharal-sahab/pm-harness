@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pm import as_list, load_yaml, split_frontmatter  # noqa: E402
+from check_pm import as_list, listed_repos, load_yaml, split_frontmatter  # noqa: E402
 
 STALE_DAYS = 30
 
@@ -67,7 +67,31 @@ def parse_date(value) -> dt.date | None:
         return None
 
 
-def knowledge_base(pm_dir: Path, repo: Path) -> dict:
+def _repo_freshness(checkout: Path, sha: str) -> dict:
+    info = {"source_commit": sha, "head": None, "commits_behind": None,
+            "files_changed": None, "freshness": "unknown"}
+    if not sha or sha.startswith("<") or not checkout.is_dir():
+        return info
+    top = git(checkout, "rev-parse", "--show-toplevel")
+    if not top or Path(top).resolve() != checkout.resolve():
+        return info
+    head = git(checkout, "rev-parse", "HEAD")
+    if not head:
+        return info
+    count = git(checkout, "rev-list", "--count", f"{sha}..HEAD")
+    behind = int(count) if count and count.isdigit() else None
+    files = git(checkout, "diff", "--name-only", sha, "HEAD")
+    changed = len(files.splitlines()) if files else (0 if files == "" else None)
+    info["head"] = head
+    info["commits_behind"] = behind
+    info["files_changed"] = changed
+    if behind is None:
+        return info
+    info["freshness"] = "stale" if behind > 0 else "current"
+    return info
+
+
+def knowledge_base(pm_dir: Path, repo: Path, config: dict | None = None) -> dict:
     product = pm_dir / "product"
     meta_path = product / "_meta.yaml"
     if not meta_path.exists():
@@ -76,19 +100,53 @@ def knowledge_base(pm_dir: Path, repo: Path) -> dict:
     sha = str(meta.get("source_commit") or "")
     built = parse_date(meta.get("refreshed_at") or meta.get("generated_at"))
     age = (dt.date.today() - built).days if built else None
+    repos = listed_repos(config or {})
+    repo_status = []
 
-    head = git(repo, "rev-parse", "HEAD")
-    behind = changed = None
-    if head and sha and not sha.startswith("<"):
-        count = git(repo, "rev-list", "--count", f"{sha}..HEAD")
-        behind = int(count) if count and count.isdigit() else None
-        files = git(repo, "diff", "--name-only", sha, "HEAD")
-        changed = len(files.splitlines()) if files else (0 if files == "" else None)
-
-    if behind is not None:
-        stale = behind > 0
+    if repos:
+        recorded = meta.get("source_commits") if isinstance(meta.get("source_commits"), dict) else {}
+        root = pm_dir.resolve().parent
+        behind = changed = 0
+        unknown = False
+        stale = False
+        for item in repos:
+            rid = str(item["id"])
+            rsha = str(recorded.get(rid) or "")
+            path = str(item.get("path") or "")
+            fresh = _repo_freshness(root / path, rsha)
+            fresh["id"] = rid
+            fresh["path"] = path
+            repo_status.append(fresh)
+            if fresh["freshness"] == "unknown":
+                unknown = True
+                behind = None
+                changed = None
+            elif behind is not None:
+                behind += fresh["commits_behind"] or 0
+                changed = (changed or 0) + (fresh["files_changed"] or 0)
+                if fresh["freshness"] == "stale":
+                    stale = True
+        sha = ""
+        head = None
+        if unknown:
+            stale = stale or (age is not None and age > STALE_DAYS)
+        elif behind is not None:
+            stale = behind > 0
+        else:
+            stale = age is not None and age > STALE_DAYS
     else:
-        stale = age is not None and age > STALE_DAYS
+        head = git(repo, "rev-parse", "HEAD")
+        behind = changed = None
+        if head and sha and not sha.startswith("<"):
+            count = git(repo, "rev-list", "--count", f"{sha}..HEAD")
+            behind = int(count) if count and count.isdigit() else None
+            files = git(repo, "diff", "--name-only", sha, "HEAD")
+            changed = len(files.splitlines()) if files else (0 if files == "" else None)
+
+        if behind is not None:
+            stale = behind > 0
+        else:
+            stale = age is not None and age > STALE_DAYS
 
     oq = product / "open-questions.md"
     open_questions = 0
@@ -104,13 +162,16 @@ def knowledge_base(pm_dir: Path, repo: Path) -> dict:
         "exists": True,
         "pages": len(list(product.rglob("*.md"))),
         "capabilities": cap_count,
-        "source_commit": sha[:12],
-        "head": head[:12] if head else None,
+        "source_commit": sha[:12] if not repos else "",
+        "head": (head[:12] if head else None) if not repos else None,
         "last_built": str(built) if built else None,
         "age_days": age,
         "commits_behind": behind,
         "files_changed": changed,
         "stale": stale,
+        "freshness": ("unknown" if repos and any(r["freshness"] == "unknown" for r in repo_status)
+                      else ("stale" if stale else "current")),
+        "repos": repo_status,
         "open_questions": open_questions,
         "faq_entries": faq_count,
     }
@@ -155,7 +216,7 @@ def status(pm_dir: Path, repo: Path) -> dict:
             "Set up pm/ (pm-start does this), then run product-map to build the knowledge base."]}
     config = load_yaml((pm_dir / "config.yaml").read_text()) if (pm_dir / "config.yaml").exists() else None
     tracker = ((config or {}).get("tracker") or {}).get("system")
-    kb = knowledge_base(pm_dir, repo)
+    kb = knowledge_base(pm_dir, repo, config or {})
     inits_dir = pm_dir / "initiatives"
     inits = [initiative(f) for f in sorted(inits_dir.iterdir()) if f.is_dir()] if inits_dir.is_dir() else []
 
@@ -168,6 +229,8 @@ def status(pm_dir: Path, repo: Path) -> dict:
         why = (f"{kb['commits_behind']} commits behind" if kb["commits_behind"]
                else f"{kb['age_days']} days old")
         recs.append(f"Run product-map-refresh: the knowledge base is {why}.")
+    elif kb.get("freshness") == "unknown":
+        recs.append("Knowledge base freshness is unknown for one or more repos.")
     for i in inits:
         if i["status"] in ("done", "superseded"):
             continue
@@ -199,11 +262,27 @@ def render(s: dict) -> str:
     if not kb["exists"]:
         out.append("Not built yet.")
     else:
-        fresh = "**stale**" if kb["stale"] else "current"
-        behind = (f", {kb['commits_behind']} commits and {kb['files_changed']} files behind HEAD"
-                  if kb["commits_behind"] is not None else "")
-        out.append(f"- {kb['pages']} pages, {kb['capabilities']} capabilities; {fresh}"
-                   f" (built from `{kb['source_commit']}` on {kb['last_built']}{behind})")
+        if kb.get("repos"):
+            fresh = ("**stale**" if kb["stale"]
+                     else ("unknown" if kb.get("freshness") == "unknown" else "current"))
+            out.append(f"- {kb['pages']} pages, {kb['capabilities']} capabilities; {fresh}"
+                       f" (built on {kb['last_built']})")
+            for r in kb["repos"]:
+                sha = r.get("source_commit") or "missing"
+                if r["freshness"] == "unknown":
+                    detail = "unknown"
+                elif r["commits_behind"] is not None:
+                    detail = (f"{r['freshness']}, {r['commits_behind']} commits and "
+                              f"{r['files_changed']} files behind HEAD")
+                else:
+                    detail = r["freshness"]
+                out.append(f"- {r['id']}: {detail} (built from `{sha}`)")
+        else:
+            fresh = "**stale**" if kb["stale"] else "current"
+            behind = (f", {kb['commits_behind']} commits and {kb['files_changed']} files behind HEAD"
+                      if kb["commits_behind"] is not None else "")
+            out.append(f"- {kb['pages']} pages, {kb['capabilities']} capabilities; {fresh}"
+                       f" (built from `{kb['source_commit']}` on {kb['last_built']}{behind})")
         out.append(f"- {kb['open_questions']} open questions, {kb['faq_entries']} answered FAQ entries")
     out += ["", "## Initiatives", ""]
     if not s["initiatives"]:

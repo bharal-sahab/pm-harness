@@ -46,7 +46,9 @@ REQUIRED = ("id", "type", "title", "status", "updated")
 ID_RE = re.compile(r"^[A-Z]+-[a-z0-9]+(?:-[a-z0-9]+)*$")
 CAP_RE = re.compile(r"^#{2,4}\s+(CAP-[a-z0-9-]+)", re.M)
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-CITE_RE = re.compile(r"`([A-Za-z0-9_.@\-\[\]]+(?:/[A-Za-z0-9_.@\-\[\]]+)+\.[A-Za-z0-9]+)(?::\d+(?:-\d+)?)?`")
+_CITE_SEG = r"[A-Za-z0-9_.@+\-\[\]]+(?: [A-Za-z0-9_.@+\-\[\]]+)*"
+CITE_RE = re.compile(rf"`({_CITE_SEG}(?:/{_CITE_SEG})+\.[A-Za-z0-9]+)(?::\d+(?:-\d+)?)?`")
+HTTP_VERBS = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
 # Top-level files (`README.md`, `app.config.js`) count only when they exist in --repo;
 # otherwise names like `order.placed` would read as citations.
 TOP_CITE_RE = re.compile(r"`([A-Za-z0-9_@\-][A-Za-z0-9_.@\-]*\.[A-Za-z0-9]+)(?::\d+(?:-\d+)?)?`")
@@ -142,8 +144,36 @@ def mini_yaml(text: str):
                 cur = len(lines[i]) - len(lines[i].lstrip())
                 if cur < indent or not lines[i].lstrip().startswith("- "):
                     break
-                items.append(_scalar(lines[i].lstrip()[2:]))
+                rest = lines[i].lstrip()[2:]
                 i += 1
+                if re.match(r"^[A-Za-z_][\w-]*\s*:", rest):
+                    item = {}
+                    key, _, val = rest.partition(":")
+                    if val.strip():
+                        item[key.strip()] = _scalar(val)
+                    elif i < len(lines) and (len(lines[i]) - len(lines[i].lstrip())) > cur:
+                        child_indent = len(lines[i]) - len(lines[i].lstrip())
+                        item[key.strip()], i = parse(i, child_indent)
+                    else:
+                        item[key.strip()] = None
+                    while i < len(lines):
+                        ncur = len(lines[i]) - len(lines[i].lstrip())
+                        if ncur <= cur or lines[i].lstrip().startswith("- "):
+                            break
+                        nkey, _, nval = lines[i].strip().partition(":")
+                        i += 1
+                        if nval.strip():
+                            item[nkey.strip()] = _scalar(nval)
+                        elif i < len(lines) and (len(lines[i]) - len(lines[i].lstrip())) > ncur:
+                            child_indent = len(lines[i]) - len(lines[i].lstrip())
+                            item[nkey.strip()], i = parse(i, child_indent)
+                        elif i < len(lines) and lines[i].lstrip().startswith("- ") and (len(lines[i]) - len(lines[i].lstrip())) == ncur:
+                            item[nkey.strip()], i = parse(i, ncur)
+                        else:
+                            item[nkey.strip()] = None
+                    items.append(item)
+                else:
+                    items.append(_scalar(rest))
             return items, i
         out = {}
         while i < len(lines):
@@ -217,6 +247,23 @@ def as_list(value):
     return value if isinstance(value, list) else [value]
 
 
+def listed_repos(config: dict) -> list[dict]:
+    repos = []
+    for item in as_list((config or {}).get("repos")):
+        if isinstance(item, dict) and item.get("id"):
+            repos.append(item)
+    return repos
+
+
+def is_two_app(repos: list[dict]) -> bool:
+    platforms = {str(r.get("platform") or "").lower() for r in repos}
+    return "ios" in platforms and "android" in platforms
+
+
+def is_citation(path: str) -> bool:
+    return path.split("/", 1)[0] not in HTTP_VERBS
+
+
 def platforms_section_bodies(body: str) -> dict[str, str]:
     sections: dict[str, str] = {}
     current: str | None = None
@@ -257,6 +304,74 @@ def check_mobile_platforms(rep: Report, pm_dir: Path, config: dict, strict: bool
             report(rel_platforms, f"platforms.md section `## {title}` has no content")
 
 
+def _table_cells(line: str) -> list[str] | None:
+    if "|" not in line:
+        return None
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _is_table_separator(cells: list[str]) -> bool:
+    return bool(cells) and all(re.fullmatch(r":?-{3,}:?", c.replace(" ", "")) for c in cells)
+
+
+def _has_parity_table(section: str) -> bool:
+    lines = section.splitlines()
+    for i, line in enumerate(lines):
+        cells = _table_cells(line)
+        if not cells:
+            continue
+        ios_idx = [n for n, c in enumerate(cells) if "ios" in c.lower()]
+        android_idx = [n for n, c in enumerate(cells) if "android" in c.lower()]
+        if not ios_idx or not android_idx or not any(i != j for i in ios_idx for j in android_idx):
+            continue
+        for later in lines[i + 1:]:
+            later_cells = _table_cells(later)
+            if later_cells is None:
+                if later.strip():
+                    break
+                continue
+            if _is_table_separator(later_cells):
+                continue
+            if any(later_cells):
+                return True
+        return False
+    return False
+
+
+def check_two_app_platforms(rep: Report, pm_dir: Path, config: dict, strict: bool) -> None:
+    repos = listed_repos(config)
+    if not is_two_app(repos):
+        return
+    product = pm_dir / "product"
+    if not product.is_dir() or not any(product.rglob("*.md")):
+        return
+    rel_platforms = Path("product") / "platforms.md"
+    platforms_path = pm_dir / rel_platforms
+    report = rep.error if strict else rep.warn
+    if not platforms_path.exists():
+        report(rel_platforms, "missing platforms.md (required for a two-app product)")
+        return
+    _, body = split_frontmatter(platforms_path.read_text())
+    if body is None:
+        body = ""
+    sections = platforms_section_bodies(body)
+    section = sections.get("Platform differences", "")
+    if not _has_parity_table(section):
+        report(rel_platforms, "platforms.md `## Platform differences` needs a table with "
+               "iOS and Android columns and at least one data row")
+    cites = [c for c in CITE_RE.findall(section) if is_citation(c)]
+    for repo in repos:
+        platform = str(repo.get("platform") or "").lower()
+        if platform not in ("ios", "android"):
+            continue
+        prefix = str(repo.get("path") or "").rstrip("/")
+        if not prefix:
+            continue
+        if not any(c == prefix or c.startswith(prefix + "/") for c in cites):
+            report(rel_platforms, f"platforms.md `## Platform differences` needs a citation "
+                   f"starting with `{prefix}/`")
+
+
 def check(pm_dir: Path, repo: Path | None, strict: bool) -> Report:
     rep = Report()
     if not pm_dir.is_dir():
@@ -277,14 +392,26 @@ def check(pm_dir: Path, repo: Path | None, strict: bool) -> Report:
         capabilities = set(CAP_RE.findall(caps_file.read_text()))
 
     meta = pm_dir / "product" / "_meta.yaml"
-    if (pm_dir / "product").is_dir():
+    product = pm_dir / "product"
+    repos = listed_repos(config)
+    if product.is_dir() and any(product.rglob("*.md")):
         if not meta.exists():
-            rep.error(meta, "missing; product-map must record source_commit")
+            missing = "source_commits" if repos else "source_commit"
+            rep.error(meta, f"missing; product-map must record {missing}")
         else:
             m = load_yaml(meta.read_text()) or {}
-            for key in ("source_commit", "generated_at"):
-                if not m.get(key):
-                    rep.error(meta, f"missing `{key}`")
+            if repos:
+                recorded = m.get("source_commits") if isinstance(m.get("source_commits"), dict) else {}
+                for repo_info in repos:
+                    rid = str(repo_info["id"])
+                    if not recorded.get(rid):
+                        rep.error(meta, f"missing `source_commits` entry for `{rid}`")
+                if not m.get("generated_at"):
+                    rep.error(meta, "missing `generated_at`")
+            else:
+                for key in ("source_commit", "generated_at"):
+                    if not m.get(key):
+                        rep.error(meta, f"missing `{key}`")
 
     docs: dict[str, tuple[Path, dict]] = {}
     files = sorted(p for p in pm_dir.rglob("*.md") if p.name not in SKIP_FILES)
@@ -342,7 +469,7 @@ def check(pm_dir: Path, repo: Path | None, strict: bool) -> Report:
             if not target_path.exists():
                 rep.error(rel, f"broken link `{target}`")
 
-        cites = CITE_RE.findall(body)
+        cites = [c for c in CITE_RE.findall(body) if is_citation(c)]
         if repo is not None:
             cites += [c for c in TOP_CITE_RE.findall(body) if (repo / c).is_file()]
         for cite in cites:
@@ -355,6 +482,7 @@ def check(pm_dir: Path, repo: Path | None, strict: bool) -> Report:
             if ref and ref not in docs:
                 rep.error(rel, f"references unknown artifact `{ref}`")
     check_mobile_platforms(rep, pm_dir, config, strict)
+    check_two_app_platforms(rep, pm_dir, config, strict)
     return rep
 
 
