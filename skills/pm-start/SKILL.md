@@ -4,7 +4,7 @@ description: Front door to the PM harness. Checks whether the product repo has a
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # PM Start

@@ -4,7 +4,7 @@ description: Plans user research for an initiative in pm/initiatives/<slug>/rese
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Research Plan
