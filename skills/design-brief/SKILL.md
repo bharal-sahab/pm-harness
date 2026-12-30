@@ -4,7 +4,7 @@ description: Writes a design brief in pm/initiatives/<slug>/design.md that gives
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Design Brief
@@ -55,6 +55,11 @@ step, cite where the UI lives: the route, page, or screen file. If the repositor
 no UI (an API product, or the storefront lives in another repo), say so, and describe what
 API responses the client UI has to work with.
 
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), read the UI in both checkouts. When **Platform differences** in `platforms.md` or the
+journeys disagree, draw the current flow per app; when behavior matches, one flow with citations
+into both repos is enough.
+
 ### 3. Proposed flow
 
 Draw the new flow and mark what changed. Cover every entry point: a feature reached from
@@ -68,6 +73,12 @@ When `pm/config.yaml` `platforms` includes `mobile`, fill the **Surfaces checkli
 phone and tablet sizes, platform conventions (for example Android system back), and
 extensions such as widgets, share sheets, notification service extensions, and App Clips.
 Mark surfaces that can change only in a store build.
+
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), add the **Parity and sequencing** section from the template: what must look and behave
+the same on both apps, what may follow platform convention, and whether both apps ship on one date
+or on separate store timelines. Fill **Parity** on the surfaces checklist (shared / iOS-only /
+Android-only). Omit the Web row when `platforms` does not include `web`.
 
 For each screen or surface (including email, push notifications, admin views, and
 customer-support tools): what exists today (cited), what changes, and whether it is a new
@@ -90,6 +101,10 @@ as "n/a" so the designer knows they were considered.
   (for example `components/`, `ui/`, `design-system/`, or a package such as
   `@<org>/ui`). List the components that already do part of the job, so the design does
   not invent new ones.
+- If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an
+  Android repo), also search native UI in each checkout — SwiftUI or UIKit views, Jetpack
+  Compose modules, Android layout XML, and shared app frameworks — not only web folders such
+  as `components/` or `ui/`.
 - **Accessibility**: keyboard path, screen reader labels and announcements (especially for
   errors that appear without a page change), contrast, touch target size, and focus after
   an error.

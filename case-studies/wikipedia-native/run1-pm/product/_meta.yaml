@@ -1,0 +1,56 @@
+generated_by: product-map
+harness_version: "0.2.0"
+source_commit: "ios:d66122b86613ad694b1f0677ce4885c323b5efef android:605cf785dcf36a1f429582e40fc72d99e2f35376"
+generated_at: 2026-12-30
+depth: standard
+exclude_paths:
+  - apps-android-wikipedia/repo.keystore
+  - apps-android-wikipedia/app/google-services.json
+# page -> folders it was built from; product-map-refresh uses this to scope updates
+page_sources:
+  capabilities.md:
+    - wikipedia-ios/Wikipedia/Code
+    - wikipedia-ios/WMFData/Sources/WMFData/Data Controllers
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia
+  data-model.md:
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/page
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/readinglist
+    - wikipedia-ios/WMFData
+  integrations.md:
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/dataclient
+    - apps-android-wikipedia/app/src/extra
+    - wikipedia-ios/WMF Framework
+  how-it-is-built.md:
+    - wikipedia-ios
+    - apps-android-wikipedia/app
+  domain-glossary.md:
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia
+    - wikipedia-ios/Wikipedia/Code
+  OVERVIEW.md:
+    - wikipedia-ios
+    - apps-android-wikipedia
+  platforms.md:
+    - wikipedia-ios/Wikipedia
+    - wikipedia-ios/fastlane
+    - apps-android-wikipedia/app/src/main
+    - apps-android-wikipedia/fastlane
+  journeys/read-article.md:
+    - wikipedia-ios/Wikipedia/Code
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/page
+  journeys/search-and-open.md:
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/search
+    - wikipedia-ios/Wikipedia/Code
+  journeys/save-and-read-offline.md:
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/readinglist
+  journeys/login-and-edit.md:
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/login
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/edit
+  journeys/donate.md:
+    - wikipedia-ios/WMFData/Sources/WMFData/Data Controllers/Donor Experience
+    - apps-android-wikipedia/app/src/main/java/org/wikipedia/donate
+not_covered:
+  - UI tests and fixtures
+  - Generated wikipedia-namespaces JSON
+  - analytics/testkitchen (not integrated)
+  - External MediaWiki wiki documentation
+  - google-services.json and repo.keystore (excluded)

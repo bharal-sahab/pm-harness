@@ -4,7 +4,7 @@ description: Writes release notes for an initiative in pm/initiatives/<slug>/rel
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Release Notes
@@ -38,16 +38,22 @@ Release notes progress:
 
 ### 1. Find what shipped
 
-Ask the PM for the release range (previous tag or commit, and this one). If the tracker is
-connected, refresh story statuses first with `work-sync` (pull only). Then:
+Ask the PM for the release range (previous tag or commit, and this one). If
+`pm/config.yaml` lists `repos` for an iOS app and an Android app, ask for a range per app:
+each app can ship on its own timeline. If the tracker is connected, refresh story statuses
+first with `work-sync` (pull only). Then:
 
 ```bash
 python3 <this-skill-dir>/scripts/release_scope.py pm/initiatives/<slug> \
   --repo . --from <previous-tag> --to <this-tag>
 ```
 
+With several repos, pass `--from ios=<previous-tag> --to ios=<this-tag>` (and the same for
+`android`), and set `--repo` to the folder that holds `pm/` and the checkouts.
+
 Without git access, pass `--changed-files <file>` with one changed path per line (for
-example, from the pull requests in the release).
+example, from the pull requests in the release). Prefix each path with the checkout folder
+when `repos` is set.
 
 ### 2. Resolve the flags
 
@@ -71,11 +77,15 @@ error table for limits. Check the actual behavior in the changed code when wordi
 
 When `pm/config.yaml` `platforms` includes `mobile`, read **Releases and updates** in
 `pm/product/platforms.md` and fill the template's **How it reaches users** table. Group
-user-facing copy by channel (App Store / Play store release, over-the-air JavaScript
-update, web deploy). A change that touches native code, store metadata, or permissions
-cannot ship over the air; say it needs a **store release** and omit it from OTA notes until
-that binary is live. For each store listing, respect length limits the PM provides (defaults:
-Apple "What's New" 4,000 characters; Google Play 500 characters per language).
+user-facing copy by channel. Include the channels this product actually uses: App Store
+(including phased release), TestFlight internal and external, Google Play production
+(including staged rollout), Play internal / closed / open testing, other Android stores
+such as F-Droid when the product ships there, over-the-air JavaScript updates for Expo or
+React Native, and web deploy. A change that touches native code, store metadata, or
+permissions needs a **store release** and review; omit it from OTA notes until that binary
+is live. For a two-app product, fill the table per app. For each store listing, respect
+length limits the PM provides (defaults: Apple "What's New" 4,000 characters; Google Play
+500 characters per language).
 
 Use [templates/release.md](templates/release.md):
 - **User-facing**: a headline and two or three sentences per change. Lead with the benefit
@@ -95,7 +105,10 @@ Show the PM the shipped list, anything excluded and why, and the drafts. After c
 write `pm/initiatives/<slug>/release.md` with `id: REL-<slug>`, `type: release`, and
 `derived_from` (the PRD and acceptance report IDs). For staged rollouts, add a new
 dated section per release in the same file. Mark the shipped stories `status: done` if they
-are not already, and set the initiative README stage to "Released". Then:
+are not already, and set the initiative README stage to "Released". For a two-app product,
+"Released" means live for that app on that store: keep the initiative short of Released
+until every in-scope app and store the stories need is live, or the PM records a deliberate
+one-app or one-store ship. Then:
 
 ```bash
 python3 <this-skill-dir>/scripts/check_pm.py pm --repo .
@@ -105,5 +118,6 @@ python3 <this-skill-dir>/scripts/check_pm.py pm --repo .
 
 The product changed, so the knowledge base is now behind. Tell the PM to run
 `product-map-refresh` for the same range (`--since <previous-tag> --to <this-tag>`) so
-capabilities, journeys, and the error tables describe the new behavior. Suggest
+capabilities, journeys, and the error tables describe the new behavior. With several
+repos, pass the same per-app ranges (`--since ios=<tag> --to ios=<tag>`). Suggest
 `status-update` to tell stakeholders.

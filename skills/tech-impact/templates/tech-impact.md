@@ -11,6 +11,8 @@ code_refs: [<path/to/main/file.ts>]
 source_commit: <sha checked against>
 ---
 
+<!-- Two-app product (repos lists ios and android): use source_commits in _meta.yaml shape — one short sha per repos[].id — instead of a single source_commit when recording what you read. -->
+
 # <Initiative title>: technical impact
 
 > Prepared from the code by the PM harness to support a conversation with engineering.
@@ -27,6 +29,8 @@ source_commit: <sha checked against>
 | R1 | <plain description> `<path:line>` | <partial support, or "nothing"> |
 
 ## Impact by surface
+
+<!-- Two-app product: use separate User interface rows per app (iOS and Android) with their own sizes. -->
 
 | Surface | What changes | Files | Type | Size |
 |---------|--------------|-------|------|------|

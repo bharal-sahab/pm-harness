@@ -30,7 +30,9 @@ Each capability is something a user can accomplish. IDs are stable: other artifa
 - <Business rule found in code> `<path/to/file.ts>`
 - <Validation, limit, or edge case> `<path/to/file.ts:42>`
 
-**Platform differences:** <Only when the product has more than one platform in `pm/config.yaml`; otherwise omit this line. Differences between surfaces, or `None found.`>
+**Platform differences:** <When `platforms` has more than one entry, or when the product is a two-app product (iOS and Android in `repos`); otherwise omit this line. Differences between surfaces, or `None found.` For a two-app product, say what each app does.>
+
+**iOS / Android:** <Only for a two-app product. One line per app, or `not in this app`. Cite each app's own code.>
 
 **Errors users can hit:**
 

@@ -1,0 +1,18 @@
+# PM harness configuration. See pm/CONVENTIONS.md.
+product_name: Wikipedia
+platforms: [mobile]
+repos:
+  - id: ios
+    path: wikipedia-ios
+    platform: ios
+  - id: android
+    path: apps-android-wikipedia
+    platform: android
+audiences: [readers, editors, donors]
+depth: standard
+tracker:
+  system: null
+  project_key: null
+  default_issue_type: Story
+exclude_paths: []
+glossary_overrides: {}

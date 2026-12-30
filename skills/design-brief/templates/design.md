@@ -50,6 +50,16 @@ flowchart LR
 | Web | | | |
 | Widget, App Clip, share extension, notification extension, other | | | |
 
+<!-- Two-app product (repos lists both platform: ios and platform: android): add a Parity column (shared / iOS-only / Android-only). Drop the Web row when platforms has no web. -->
+
+## Parity and sequencing (two native apps)
+
+<!-- Include only when pm/config.yaml repos lists both platform: ios and platform: android. -->
+
+- **Same on both apps:** <behavior and visuals that must match>
+- **May differ by platform:** <navigation, sheets, permissions copy, system share, and other conventions>
+- **Ship together?** <one release, iOS first, Android first — what users see on the lagging app>
+
 ## Screens affected
 
 | Screen or surface | Today | Change | Kind |

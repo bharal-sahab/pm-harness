@@ -4,7 +4,7 @@ description: Front door to the PM harness. Checks whether the product repo has a
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # PM Start
@@ -16,7 +16,8 @@ hand off to the skill that does it.
 
 ### 1. Check the state
 
-Run from the product repo root:
+Run from the product repo root. If the product spans several repos, run from the
+workspace folder that holds `pm/` and the checkouts:
 
 ```bash
 python3 <this-skill-dir>/scripts/pm_status.py pm --repo .
@@ -28,7 +29,7 @@ skill. Show the PM the report, trimmed to what matters.
 
 ### 2. Set up `pm/` if it is missing
 
-Ask the PM five short questions (offer the defaults in brackets):
+Ask the PM six short questions (offer the defaults in brackets):
 
 1. Product name [the repo name]
 2. Which tracker the team uses: Jira, Linear, or none [none: markdown only]
@@ -38,11 +39,16 @@ Ask the PM five short questions (offer the defaults in brackets):
    `web`, `mobile`, `api`, `platform`, `desktop`, `cli`. Before asking, guess from the
    repo (for example Expo or React Native → include `mobile`; a REST folder → `api`) and
    offer that guess as the default [your guess].
+6. Does this product live in one repository, or in several repos checked out side by
+   side? Ask; do not assume. [one repository] If several: put `pm/` in the workspace
+   folder beside the checkouts, and fill `repos:` in `pm/config.yaml` with each
+   checkout's `id`, `path` (relative to that folder), and `platform`.
 
 Then:
 - Copy [templates/CONVENTIONS.md](templates/CONVENTIONS.md) to `pm/CONVENTIONS.md`.
 - Create `pm/config.yaml` from [templates/config.yaml](templates/config.yaml) with the answers.
   Set `platforms` from question 5. Leave `audiences` empty for `product-map` to fill.
+  Leave `repos` unset unless the PM said the product spans several repos.
 - Suggest running `product-map` next. It is the foundation for every other skill.
 
 ### 3. Route
@@ -112,3 +118,5 @@ they need.
 ```bash
 python3 <this-skill-dir>/scripts/check_pm.py pm --repo .
 ```
+
+Use the workspace folder as `--repo` when `pm/` sits beside several checkouts.

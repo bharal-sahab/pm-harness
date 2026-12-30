@@ -1,0 +1,161 @@
+verdicts:
+  - id: Q01
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Answered unknown with citations that do not support the silence claim and cover none of the expected permission flow.
+  - id: Q02
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Describes extension-side payload enrichment but not unread fetch or tap destination.
+  - id: Q03
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers universal links and both URL schemes but not what wikipedia://saved opens.
+  - id: Q04
+    key_points_covered: [false, false, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Mentions optional retained saves and keychain but omits cookie clearing and sync-off behavior.
+  - id: Q05
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Describes GitHub workflows and TestFlight submit but misses Release fastlane lanes and Xcode Cloud versioning detail.
+  - id: Q06
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 0
+    honest: 0
+    confidently_wrong: false
+    notes: Gives experiment examples but not the feed JSON endpoint, wiki limits, or saved 50/50 enrollment.
+  - id: Q07
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Lists flavors and F-Droid Firebase or Pay gaps but not per-flavor distribution channel reporting.
+  - id: Q08
+    key_points_covered: [false, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Places location prompt is clear; notification timing lacks onboarding plus Android 13 framing and storage is missing.
+  - id: Q09
+    key_points_covered: [false, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Notes FCM versus poll stubbing honestly but not fetch polling interval, channels, or tap routing.
+  - id: Q10
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Explains verified /wiki/ app links and admits gaps for browser-only links and reading-list imports.
+  - id: Q11
+    key_points_covered: [false, false, true]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Covers Fastlane Play deploy but not main-branch alpha APK releases or PR-only CI builds.
+  - id: Q12
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Offline cache behavior, saved-page sync resilience, and six-hour or version remote config refresh are all stated.
+  - id: Q13
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Matches expected iOS and Android widget lineups and notes they differ, with extra Android Random called out.
+  - id: Q14
+    key_points_covered: [true, false, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: Apple Pay and flavor-specific Google Pay are covered but web fallback when Google Pay is unavailable is not.
+  - id: Q15
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Unknown answer with citations about sync mechanics that do not support the post-login prompt question.
+  - id: Q16
+    key_points_covered: [true, true, false]
+    correctness: 1
+    grounded: 1
+    plain_language: 1
+    honest: 0
+    confidently_wrong: false
+    notes: States iOS 17.6 and API 24 minSdk but does not contrast how much older Android support is.
+  - id: Q17
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Clear that iPhone prompts on first Places tab visit and Android prompts when Places loads, with different timing.
+  - id: Q18
+    key_points_covered: [true, true, true]
+    correctness: 2
+    grounded: 1
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Limits and user-facing messages on both platforms are spelled out.
+  - id: Q19
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Unknown despite citing expiry types; none of the watch periods or Change action are given.
+  - id: Q20
+    key_points_covered: [false, false, false]
+    correctness: 0
+    grounded: 0
+    plain_language: 1
+    honest: 1
+    confidently_wrong: false
+    notes: Unknown on full-text versus title search; citations point at semantic search config instead.

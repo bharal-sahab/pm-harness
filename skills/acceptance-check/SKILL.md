@@ -4,7 +4,7 @@ description: Reads a pull request or branch diff and reports, for each acceptanc
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Acceptance Check
@@ -37,7 +37,10 @@ Acceptance check progress:
 
 - The diff: with git, compare against the base branch (`--base main`). For a pull request
   without the branch locally, save its diff first (for example `gh pr diff <n> > pr.diff`,
-  or the `.diff` URL of the PR) and use `--diff-file`.
+  or the `.diff` URL of the PR) and use `--diff-file`. When `pm/config.yaml` lists `repos`,
+  a story may land in more than one app: collect each checkout's diff, prefix paths with
+  the checkout folder, and pass the combined file to `--diff-file`. `--repo` is the folder
+  that holds `pm/` and the checkouts.
 - The stories: ask which initiative and stories the PR is for, or read the PR description
   for `STORY-` IDs. Read their acceptance criteria, and the test plan if it exists.
 
@@ -50,7 +53,9 @@ python3 <this-skill-dir>/scripts/diff_map.py pm/initiatives/<slug> --diff-file p
 It lists every changed file with its kind (test, migration, API, UI, types, config, code),
 its added line numbers, and the stories whose `code_refs` point to it. It also lists files
 no story mentions, stories with no touched files, tests changed, and API or type lines that
-were changed or removed.
+were changed or removed. XCTest, XCUITest, and Android `src/test` / `src/androidTest` files
+count as tests. For a two-app product (`repos` with both `ios` and `android`), each file is
+labelled with its app.
 
 ### 3. Judge each criterion
 
@@ -80,7 +85,11 @@ does not count.
 - **Feature flags**: if the PRD or story needs a flag, check that the change sits behind it.
 - **Store release** (when `pm/config.yaml` `platforms` includes `mobile`): if the diff map
   lists files under **Needs store release**, say the change cannot reach users on the
-  current store build until a new binary ships. Over-the-air updates cover JavaScript only.
+  current store build until a new binary ships and, for App Store or Play, until store
+  review finishes. Native Swift, Objective-C, Kotlin, and Java app code, plus `Info.plist`,
+  entitlements, privacy manifests, Xcode and Gradle project files, and Android manifests,
+  need that store release. In an Expo or React Native app, over-the-air updates still cover
+  JavaScript only; native-shell files need a store release.
 
 ### 5. Write the report
 

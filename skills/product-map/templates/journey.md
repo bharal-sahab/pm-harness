@@ -30,6 +30,8 @@ sequenceDiagram
 |---|----------------------------|----------------------|------|
 | 1 | <...> | <...> | `<path>` |
 
+**On each app:** <Only for a two-app product. What iOS does and what Android does on this journey, or that one app lacks a step. Cite each app's own code.>
+
 ## Business rules
 
 - <Rule> `<path>`

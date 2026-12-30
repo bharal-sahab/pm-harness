@@ -6,6 +6,10 @@ Usage:
                            [--changed-files FILE] [--json]
 
 By default compares `source_commit` in pm/product/_meta.yaml with HEAD using git.
+When pm/config.yaml lists `repos`, each checkout is compared from its
+`source_commits` entry to that checkout's HEAD, and paths are prefixed with the
+checkout folder. Pass `--since id=sha` and `--to id=ref` (repeatable, or
+comma-separated) to set a range per repo.
 Without git, pass --changed-files with one change per line, either `git diff
 --name-status` output (`M<TAB>path`, `D<TAB>path`, `R100<TAB>old<TAB>new`) or bare paths.
 
@@ -29,7 +33,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pm import CITE_RE, as_list, load_yaml, split_frontmatter  # noqa: E402
+from check_pm import CITE_RE, as_list, is_two_app, listed_repos, load_yaml, split_frontmatter  # noqa: E402
 
 NOISE = ("/__tests__/", "/__mocks__/", "/test/", "/tests/", "/fixtures/", "/integration-tests/")
 NOISE_SUFFIX = (".spec.ts", ".test.ts", ".spec.tsx", ".test.tsx", ".spec.js", ".test.js",
@@ -42,19 +46,42 @@ PLATFORM_SIGNAL = re.compile(
     r"(^|/)app\.config\.\w+$|(^|/)app\.json$|(^|/)eas\.json$|"
     r"Info\.plist$|AndroidManifest\.xml$"
 )
+NATIVE_PLATFORM_SIGNAL = re.compile(
+    r"(^|/)app\.config\.\w+$|(^|/)app\.json$|(^|/)eas\.json$|"
+    r"Info\.plist$|AndroidManifest\.xml$|"
+    r"\.xcodeproj(/|$)|(^|/)project\.pbxproj$|\.entitlements$|"
+    r"PrivacyInfo\.xcprivacy$|\.xcconfig$|"
+    r"(^|/)build\.gradle(\.kts)?$|(^|/)settings\.gradle(\.kts)?$|"
+    r"(^|/)fastlane(/|$)|(^|/)Podfile$|(^|/)Package\.swift$"
+)
+NATIVE_TEST = re.compile(
+    r"(^|/)[^/]*Tests\.swift$|"
+    r"(^|/)[^/]+Tests(/|$)|"
+    r"(^|/)src/androidTest(/|$)|"
+    r"(^|/)[^/]*Tests?\.(kt|java)$"
+)
 
 
-def is_platform_signal(path: str) -> bool:
-    return bool(PLATFORM_DOC.search(path) or PLATFORM_SIGNAL.search(path))
+def is_platform_signal(path: str, multi: bool = False) -> bool:
+    if PLATFORM_DOC.search(path):
+        return True
+    if multi:
+        return bool(NATIVE_PLATFORM_SIGNAL.search(path))
+    return bool(PLATFORM_SIGNAL.search(path))
 
 
-def is_noise(path: str, mobile: bool = False) -> bool:
+def is_native_test(path: str) -> bool:
+    return bool(NATIVE_TEST.search(path))
+
+
+def is_noise(path: str, mobile: bool = False, multi: bool = False) -> bool:
     """Tests, tooling, docs, and dependency manifests: changes that rarely alter behavior."""
-    if mobile and is_platform_signal(path):
+    if mobile and is_platform_signal(path, multi):
         return False
     p = "/" + path
     parts = path.split("/")
     return (any(n in p for n in NOISE) or path.endswith(NOISE_SUFFIX)
+            or is_native_test(path)
             or path.startswith(NOISE_PREFIX)
             or any(seg.startswith(".") for seg in parts)
             or path.endswith((".md", ".mdx"))
@@ -62,9 +89,56 @@ def is_noise(path: str, mobile: bool = False) -> bool:
             or (len(parts) > 1 and parts[-1] == "package.json"))
 
 
-def is_catch_all(pattern: str) -> bool:
+def is_catch_all(pattern: str, repo_roots: set[str] | None = None) -> bool:
     """A one-folder pattern like `packages` or `src` matches everything; never decisive."""
-    return "/" not in pattern.strip("/") and "." not in pattern
+    cleaned = pattern.strip("/")
+    if repo_roots and cleaned in repo_roots:
+        return False
+    return "/" not in cleaned and "." not in cleaned
+
+
+def repos_of(config: dict | None) -> list[dict]:
+    return [{"id": str(r["id"]), "path": str(r.get("path") or "").strip("/"),
+             "platform": str(r.get("platform") or "").lower()}
+            for r in listed_repos(config or {}) if r.get("path")]
+
+
+def parse_ref_map(values, default: str | None = None) -> dict[str, str]:
+    """Map repo id -> ref. A bare value is stored under ''."""
+    out: dict[str, str] = {}
+    if not values:
+        if default is not None:
+            out[""] = default
+        return out
+    if isinstance(values, str):
+        values = [values]
+    for raw in values:
+        for part in str(raw).split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if "=" in part:
+                key, _, ref = part.partition("=")
+                out[key.strip()] = ref.strip()
+            else:
+                out[""] = part
+    if default is not None and "" not in out and not any(k for k in out if k):
+        out[""] = default
+    return out
+
+
+def prefix_changes(changes: dict[str, str], prefix: str) -> dict[str, str]:
+    prefix = prefix.strip("/")
+    if not prefix or prefix == ".":
+        return changes
+    out: dict[str, str] = {}
+    for path, status in changes.items():
+        new_path = f"{prefix}/{path}"
+        if status.startswith("R:"):
+            out[new_path] = f"R:{prefix}/{status[2:]}"
+        else:
+            out[new_path] = status
+    return out
 
 
 def matches(path: str, pattern: str) -> bool:
@@ -134,18 +208,22 @@ def analyze(pm_dir: Path, changes: dict[str, str]) -> dict:
     excludes = [str(p) for p in as_list((config or {}).get("exclude_paths"))]
     page_sources = meta.get("page_sources") or {}
     mobile = "mobile" in [str(x).lower() for x in as_list((config or {}).get("platforms"))]
+    repos = repos_of(config or {})
+    repo_roots = {r["path"] for r in repos}
+    multi = bool(repos)
 
     excluded = [p for p in changes if any(matches(p, e) for e in excludes)]
     noise = [p for p in changes if p not in excluded
-             and (is_noise(p, mobile) or p.startswith("pm/"))]
+             and (is_noise(p, mobile, multi) or p.startswith("pm/"))]
     relevant = {p: s for p, s in changes.items() if p not in excluded and p not in noise}
 
     pages: dict[str, list[str]] = defaultdict(list)
     for path in relevant:
-        if mobile and is_platform_signal(path):
+        if mobile and is_platform_signal(path, multi):
             pages["platforms.md"].append(path)
         for page, sources in page_sources.items():
-            if any(matches(path, str(s)) for s in as_list(sources) if not is_catch_all(str(s))):
+            if any(matches(path, str(s)) for s in as_list(sources)
+                   if not is_catch_all(str(s), repo_roots)):
                 if path not in pages[page]:
                     pages[page].append(path)
 
@@ -171,8 +249,9 @@ def analyze(pm_dir: Path, changes: dict[str, str]) -> dict:
     covered = {p for files in pages.values() for p in files} | cited_anywhere
     uncovered = Counter("/".join(p.split("/")[:-1][:5]) or p for p in relevant if p not in covered)
 
+    since = meta.get("source_commits") if repos else meta.get("source_commit")
     return {
-        "since": meta.get("source_commit"),
+        "since": since,
         "changed": len(changes),
         "relevant": len(relevant),
         "ignored_noise": len(noise),
@@ -224,8 +303,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pm_dir", nargs="?", default="pm")
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--since", help="defaults to source_commit in pm/product/_meta.yaml")
-    ap.add_argument("--to", default="HEAD")
+    ap.add_argument("--since", action="append",
+                    help="defaults to source_commit in pm/product/_meta.yaml; "
+                         "with repos, id=sha (repeat or comma-separate)")
+    ap.add_argument("--to", action="append",
+                    help="defaults to HEAD; with repos, id=ref (repeat or comma-separate)")
     ap.add_argument("--changed-files", help="file with changed paths (no git needed)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
@@ -235,15 +317,43 @@ def main(argv=None) -> int:
     if not meta_path.exists():
         sys.exit(f"{meta_path} not found. Run the product-map skill first.")
 
+    config_path = pm_dir / "config.yaml"
+    config = load_yaml(config_path.read_text()) if config_path.exists() else {}
+    repos = repos_of(config or {})
+    meta = load_yaml(meta_path.read_text()) or {}
+
     if args.changed_files:
         changes = parse_changes(Path(args.changed_files).read_text().splitlines())
         label = f"listed in `{args.changed_files}`"
+    elif repos:
+        commits = meta.get("source_commits") or {}
+        if not isinstance(commits, dict):
+            commits = {}
+        since_map = parse_ref_map(args.since)
+        to_map = parse_ref_map(args.to, default="HEAD")
+        changes = {}
+        labels = []
+        workspace = Path(args.repo)
+        for repo in repos:
+            rid = repo["id"]
+            since = since_map.get(rid) or since_map.get("") or commits.get(rid)
+            if not since or str(since).startswith("<"):
+                sys.exit(f"No source_commits.{rid} in _meta.yaml. Pass --since {rid}=<sha>.")
+            to = to_map.get(rid) or to_map.get("") or "HEAD"
+            checkout = workspace / repo["path"]
+            if not checkout.exists():
+                sys.exit(f"Checkout not found: {checkout}")
+            part = prefix_changes(git_changes(checkout, str(since), str(to)), repo["path"])
+            changes.update(part)
+            labels.append(f"{rid} `{str(since)[:12]}` to `{to}`")
+        label = "from " + "; ".join(labels)
     else:
-        since = args.since or (load_yaml(meta_path.read_text()) or {}).get("source_commit")
+        since = (args.since[0] if args.since else None) or meta.get("source_commit")
+        to = args.to[0] if args.to else "HEAD"
         if not since or str(since).startswith("<"):
             sys.exit("No source_commit in _meta.yaml. Pass --since <sha>.")
-        changes = git_changes(Path(args.repo), str(since), args.to)
-        label = f"from `{str(since)[:12]}` to `{args.to}`"
+        changes = git_changes(Path(args.repo), str(since), str(to))
+        label = f"from `{str(since)[:12]}` to `{to}`"
 
     result = analyze(pm_dir, changes)
     print(json.dumps(result, indent=2) if args.json else render(result, label))

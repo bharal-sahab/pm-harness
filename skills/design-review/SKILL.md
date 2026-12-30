@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Reads Figma through a Figma MCP server when one is connected; otherwise works from images the PM provides.
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Design Review

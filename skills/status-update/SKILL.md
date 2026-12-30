@@ -4,7 +4,7 @@ description: Writes an honest status update for an initiative (or for all initia
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Status Update
@@ -83,6 +83,13 @@ people outside the team understand: "Shoppers will see why a code failed (2 of 3
 built)" rather than a list of story IDs. Put IDs in links for those who want detail.
 Compare with the previous update: say what moved, and call out anything that has been
 "next" twice.
+
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), report progress **per app and per store track**: built, in TestFlight or Play internal /
+closed / open testing, in store review, live in production (and staged rollout percent if used).
+Use the **By app and store** table in the template. Do not state one ship date when only one app
+has reached production. Use `code_refs` path prefixes (or `platforms.md`) to see which app
+acceptance and pull requests covered.
 
 ### 5. Checkpoint and save
 

@@ -4,7 +4,7 @@ description: Analyzes what a proposed change touches in the codebase (screens, A
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Tech Impact
@@ -19,6 +19,10 @@ built along the way.
 - **Read-only on product code.** Only write inside `pm/`.
 - **Cite every finding** with a backticked, repo-relative path, adding `:line` when one
   line proves it.
+- If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an
+  Android repo), citations follow the knowledge base: paths start with each checkout folder
+  (for example `ios-app/Sources/Feature/View.swift:12`). Say which app each cited file
+  belongs to in `code_refs`.
 - **No time estimates.** Use relative sizes (S, M, L) with the reason. Engineering owns
   the estimate. Say so in the document.
 - **Separate fact from inference.** "The API returns only the cart" is a fact with a
@@ -75,6 +79,12 @@ per surface touched:
 For each row: what changes (plain language), the files (cited), the change type (new,
 modify, or config only), and the size (S, M, L) with a one-line reason.
 
+If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an Android
+repo), split **User interface** rows (and on-device-only logic or storage) into one row per app.
+Size each row on its own. Overall size is at least the larger of the two; treat two native
+implementations of the same requirement as at least **M**, often **L**, especially when both apps
+must ship together.
+
 **Who else depends on it?** For every API or event you change, find its consumers:
 storefronts, mobile apps, SDKs, partner integrations, plugins, and extension points. A
 response shape change that is fine for the web app can break an old mobile app version.
@@ -87,10 +97,18 @@ response shape change that is fine for the web app can break an old mobile app v
   mitigation.
 - **Sequencing**: what must exist before what. Typical order: data, then logic, then
   API, then UI. Point out pieces that could ship on their own.
+- If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an
+  Android repo), name which app can land first, what users see on the other app during the
+  gap, and whether a remote flag or server gate can hide unfinished behavior. Each native app
+  has its own store submission and review timeline; do not assume one deploy date covers both.
 - **Rollout switches**: existing feature-flag systems or settings that allow a gradual or
   reversible launch.
 - **Existing tests**: find test files that cover the touched code (search for the file
   or function names under test folders). List them. `test-plan` builds on this.
+- If the product is a two-app product (`pm/config.yaml` `repos` lists an iOS repo and an
+  Android repo), search each checkout for tests: iOS `*Tests.swift`, `*UITests/`, and Android
+  `src/test/` and `src/androidTest/`. When locating UI, search with `--glob '*.swift'` and
+  `--glob '*.kt'` (and layout or string resource files), not only TypeScript.
 
 ### 5. Questions for engineering
 

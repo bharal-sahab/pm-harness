@@ -17,17 +17,24 @@ code_refs: []
 **Shipped:** <STORY IDs> (requirements <R1, R2>)
 **Not in this release:** <STORY IDs and why>
 **Range:** `<previous-tag>`..`<this-tag>`
+<!-- Two-app product: one range per app, e.g. ios `<previous-tag>`..`<this-tag>`; android `<previous-tag>`..`<this-tag>`. -->
 
-<!-- Include the section below only when pm/config.yaml platforms includes mobile. -->
+<!-- Include the section below only when pm/config.yaml platforms includes mobile. Omit rows the product does not use. -->
 
 ## How it reaches users (mobile)
 
 | Channel | What ships here | User-facing notes | Needs store release? |
 |---------|-----------------|-------------------|----------------------|
-| iOS App Store | | | |
-| Google Play | | | |
+| iOS App Store (including phased release) | | | |
+| TestFlight internal | | | |
+| TestFlight external | | | |
+| Google Play production (including staged rollout) | | | |
+| Play testing tracks (internal, closed, open) | | | |
+| Other Android stores (for example F-Droid) | | | |
 | Over-the-air (JS) | | | |
 | Web deploy | | | |
+
+<!-- Two-app product: say which app each row is for, or add an App column. "Released" is per app per store. -->
 
 **Store listing limits:** App Store What's New: 4,000 characters; Google Play: 500 characters
 per language. <trim or split copy as needed>

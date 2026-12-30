@@ -29,7 +29,7 @@ in code, write `Not found in code.` on that page and log it in `open-questions.m
 
 | Section | What a PM needs | Expo / React Native | Flutter | Native iOS / Android |
 |---------|-----------------|---------------------|---------|----------------------|
-| **Surfaces** | Which apps and shells ship (iOS, Android, web wrapper, desktop). | `app.json`, `app.config.*`, `package.json` scripts, `app/` or `src/screens` | `lib/`, `pubspec.yaml` `flutter:` targets | Separate targets or schemes in Xcode / `android/app` |
+| **Surfaces** | Which apps and shells ship (iOS, Android, web wrapper, desktop). | `app.json`, `app.config.*`, `package.json` scripts, `app/` or `src/screens` | `lib/`, `pubspec.yaml` `flutter:` targets | Separate targets or schemes in Xcode / the Gradle app module |
 | **Platform differences** | Same feature, different behavior or UI per OS. | `*.ios.tsx`, `*.android.tsx`, `Platform.OS`, `react-native` platform folders | `dart:io` `Platform`, `Theme.of(context).platform`, per-platform folders | `#if os(iOS)`, product flavors, `res/values-*` |
 | **Releases and updates** | Store builds, OTA, channels, who can ship. | `eas.json`, `.github/workflows`, `expo-updates` config in `app.config.*` | Fastlane, Codemagic, `shorebird.yaml`, CI under `.github/` | Xcode archive settings, Play Console tracks, Fastlane `Fastfile` |
 | **Versions in the wild** | Min version, force update, version checks. | `expo-updates`, `version` / `runtimeVersion` in config, in-app update modals | `pubspec.yaml` version, package_info, update dialogs in `lib/` | `Info.plist` `CFBundleShortVersionString`, Android `versionCode`, remote config |
@@ -39,8 +39,65 @@ in code, write `Not found in code.` on that page and log it in `open-questions.m
 | **App lifecycle and offline** | Background, offline UX, reconnect. | `AppState`, NetInfo, offline caches in stores, splash in `app/_layout` | `WidgetsBindingObserver`, `connectivity_plus`, local repos | `SceneDelegate` / lifecycle callbacks, Room/Core Data sync flags |
 | **Data on the device** | What stays on the phone between sessions. | AsyncStorage, MMKV, SQLite, SecureStore, file dirs in `expo-file-system` | `shared_preferences`, Hive, `sqflite`, `flutter_secure_storage` | Keychain, UserDefaults, SharedPreferences, on-device DB paths |
 | **Native code and extensions** | Custom native code, widgets, share sheets. | `modules/`, config plugins, `ios/` and `android/` after prebuild | `android/`, `ios/`, federated plugins under `packages/` | Swift/Kotlin modules, app extensions, Gradle library modules |
-| **Device and OS support** | Minimum OS, tablets, excluded devices. | `expo.ios.deploymentTarget`, `expo.android.minSdkVersion`, `supportsTablet` | `ios/Podfile` platform line, `android/app/build.gradle` `minSdk` | Deployment target in Xcode, `minSdkVersion` / `targetSdkVersion` |
+| **Device and OS support** | Minimum OS, tablets, excluded devices. | `expo.ios.deploymentTarget`, `expo.android.minSdkVersion`, `supportsTablet` | `ios/Podfile` platform line, `android/app/build.gradle` `minSdk` | Deployment target in Xcode, `minSdk` / `minSdkVersion` / `targetSdk` / `targetSdkVersion` |
 | **Store and regional rules** | Store copy limits, IAP regions, geo flags. | Store config docs, `expo-in-app-purchases`, feature flags by country | Store listing in metadata, `intl` / locale gates in code | App Store Connect notes, Play billing country lists, remote flags |
+
+## Native iOS and Android (Swift/Xcode and Kotlin/Gradle)
+
+Use this when the product is a native iOS app, a native Android app, or both. Look in each
+app's own checkout. Write what a PM needs: how the app ships, what the phone asks the user
+for, and what still works offline. Generic file names below; the real files may sit at the
+app root, not under `ios/` or `android/`.
+
+**Release model.** Native apps ship through stores. There is no over-the-air update of the
+app binary. Look in `Fastfile`, CI under `.github/workflows`, Xcode Cloud `ci_scripts/`,
+and `*.xcconfig`. Write: TestFlight internal testers vs external testers (external builds
+go through beta review); Play tracks (internal, closed, open, production); alternative
+stores such as F-Droid; phased rollout; which Fastlane lanes and CI jobs ship a build, and
+who can run them.
+
+**Versions.** iOS marketing version is `CFBundleShortVersionString`; build number is
+`CFBundleVersion` (`Info.plist`, often stamped by CI). Android marketing version is
+`versionName`; build number is `versionCode` (`build.gradle` or `build.gradle.kts`). Write
+where CI stamps them, and any minimum-version gate that hides a feature or asks the user
+to update.
+
+**Permissions.** iOS usage strings live in `Info.plist` (`NS*UsageDescription`). Android
+permissions live in `AndroidManifest.xml` (`<uses-permission>`). Also read the runtime
+request in code: when the app asks, and what the user sees if they deny.
+
+**Push.** iOS: APNs (`aps-environment` in `*.entitlements`), a notification service
+extension if present, and what a tap opens. Android: FCM, notification channels, and what
+a tap opens. Note if one store flavor stubs push out.
+
+**Links into the app.** iOS: URL schemes in `Info.plist`, associated domains in
+`*.entitlements`. Android: intent filters in `AndroidManifest.xml`, including `autoVerify`
+for App Links. Write which in-app screens those links open. Prefer the handler in code
+over a docs list.
+
+**Lifecycle and offline.** Foreground and background (`SceneDelegate`, `AppDelegate`,
+Android lifecycle and workers), what still works with no network, and what syncs when the
+phone reconnects.
+
+**Data on the device.** iOS: Core Data, Keychain, UserDefaults, files (including app-group
+containers). Android: Room, SharedPreferences or DataStore, files. Write what logout and
+reinstall keep or delete.
+
+**Native modules, targets, and extensions.** iOS targets and schemes in `project.pbxproj`,
+Swift packages, widgets, share extensions, notification extensions. Android Gradle modules
+in `settings.gradle` or `settings.gradle.kts`, widgets, and library modules the app uses.
+
+**Device and OS support.** iOS deployment target in `project.pbxproj` or `*.xcconfig`;
+iPhone vs iPad (`TARGETED_DEVICE_FAMILY`). Android `minSdk` / `minSdkVersion` and
+`targetSdk` / `targetSdkVersion` in `build.gradle(.kts)`; tablet layouts (`values-sw600dp`
+and similar).
+
+**Build variants.** iOS schemes and targets; Android product flavors and build types.
+Write which store or tester group each variant ships to (App Store, TestFlight, Play,
+F-Droid, or another store).
+
+**Privacy and store files.** `PrivacyInfo.xcprivacy` lists required-reason APIs. Store
+listing copy may live under `fastlane/metadata/`.
 
 ## APIs and platforms
 

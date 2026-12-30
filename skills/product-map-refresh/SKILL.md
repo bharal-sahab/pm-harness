@@ -4,7 +4,7 @@ description: Brings the pm/product knowledge base up to date with the code by re
 license: Apache-2.0
 metadata:
   harness: pm-harness
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Product Map Refresh
@@ -41,10 +41,14 @@ Refresh progress:
 ### 1. Preflight
 
 - If `pm/product/_meta.yaml` does not exist, stop and suggest `product-map`.
-- Read `source_commit` from `_meta.yaml` and run `git rev-parse HEAD`. If they match, say
-  the map is current and stop.
+- If `pm/config.yaml` lists `repos`, read `source_commits` and run `git -C <path> rev-parse HEAD`
+  in each checkout. If every recorded sha matches that checkout's HEAD, say the map is
+  current and stop. `--repo` is the folder that holds `pm/` and the checkouts.
+- Otherwise read `source_commit` from `_meta.yaml` and run `git rev-parse HEAD`. If they
+  match, say the map is current and stop.
 - If git is unavailable or the old commit is missing (shallow clone), ask the PM for a
   list of changed files or a compare link, save it to a file, and use `--changed-files`.
+  When `repos` is set, list each path with its checkout folder prefix.
 - If the diff is huge (more than about 2,000 relevant files, or a major version upgrade),
   recommend a full `product-map` rebuild instead, and let the PM decide.
 
@@ -66,7 +70,10 @@ The report lists:
 Tests, tooling, docs, dependency manifests, and excluded paths are already filtered out.
 When `platforms` includes `mobile`, native config (`app.config.*`, `app.json`, `eas.json`,
 `ios/`, `android/`, `modules/`, `plugins/`, manifests) and release or testing docs map to
-`pm/product/platforms.md` instead of being dropped.
+`pm/product/platforms.md` instead of being dropped. When `repos` lists separate app
+checkouts, Swift and Kotlin sources map through `page_sources`; Xcode, Gradle, manifest,
+entitlement, and Fastlane files still map to `platforms.md`. A `page_sources` entry that
+is a listed checkout folder is a real source.
 
 ### 3. Read the diffs and sort them
 
@@ -75,6 +82,9 @@ For each changed file the report maps to a page, read the diff:
 ```bash
 git diff <source_commit> HEAD -- <file>
 ```
+
+When `repos` is set, run the diff in the checkout that owns the file
+(`git -C <checkout> diff <sha> HEAD -- <path inside that checkout>`).
 
 Sort each change into one bucket:
 
@@ -85,7 +95,7 @@ Sort each change into one bucket:
 | **Internal** | Refactor, types, performance, logging | Nothing |
 
 Use commit messages to find the intent (`git log --oneline <source_commit>..HEAD -- <path>`),
-but trust the diff over the message.
+but trust the diff over the message. With several repos, use that checkout's recorded sha.
 
 For **changed areas no page covers**, open the folder. New routes, screens, modules, or
 workflows usually mean a new capability or a new part of an existing one. Shared UI,
@@ -97,6 +107,7 @@ Show the PM the plan and wait for confirmation:
 
 ```
 Commits: <old short sha>..<new short sha> (<n> commits, <date range>)
+  (with several repos: one line per checkout, `<id> <old>..<new>`)
 User-visible changes: <n>
   - <capability>: <one line in plain language>
 Pages to edit: <list>
@@ -140,6 +151,9 @@ refresh_history:
   - {from: <old sha>, to: <new sha>, date: <YYYY-MM-DD>, pages: [<pages edited>]}
 ```
 
+When `repos` is set, write `source_commits` with the new HEAD sha of each checkout
+instead of `source_commit`, and record each repo's from/to shas in `refresh_history`.
+
 ### 7. Audit and hand off
 
 ```bash
@@ -154,4 +168,5 @@ Fix every error. Then tell the PM in a few sentences:
 ## Running after a release
 
 The `release-notes` skill calls this one after a release. In that case, compare against the
-release tag or merge commit instead of `HEAD`: `--to <tag>`.
+release tag or merge commit instead of `HEAD`: `--to <tag>`. When `repos` is set, pass a
+tag per checkout (`--to ios=<tag> --to android=<tag>`).

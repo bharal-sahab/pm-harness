@@ -1,0 +1,13 @@
+# PM harness configuration. See pm/CONVENTIONS.md.
+product_name: Wikipedia
+platforms: [mobile]
+audiences: [readers, editors, donors]
+depth: standard                # quick | standard | deep
+tracker:
+  system: null                 # jira | linear | null (markdown only)
+  project_key: null
+  default_issue_type: Story
+exclude_paths:
+  - apps-android-wikipedia/repo.keystore
+  - apps-android-wikipedia/app/google-services.json
+glossary_overrides: {}
